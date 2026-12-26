@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Elite Break
 
-## Getting Started
+Premium snooker club booking and management system built with Next.js, React, TypeScript, Tailwind CSS, and Supabase Postgres.
 
-First, run the development server:
+## Setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Install dependencies: `npm install`
+2. Copy `.env.example` to `.env.local` and configure the Supabase URL, server-only secret key, owner email, Auth.js secret, and SMTP settings. Never use a publishable key as `SUPABASE_SERVICE_ROLE_KEY`.
+3. Run `supabase/schema.sql` in the Supabase SQL Editor, then run `supabase/migrations/20261225000000_admin_auth.sql`.
+4. Start the app: `npm run dev`
+5. Open `/login` and choose **Send owner setup link**. The link is sent only to `OWNER_EMAIL`; set the first owner password through that one-time link.
+6. Sign in as owner, then invite staff from `/admin/staff`. Invited staff set their own passwords.
+7. Use the Seed Tables button in `/admin/tables` if the database has no tables.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `OWNER_EMAIL` to the designated owner email (configured locally for this project). Configure SMTP before requesting the one-time owner setup email or sending staff invitations. `AUTH_SECRET` must be a long, random value. Local `.env.local` files are git-ignored.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `/` - Customer website
+- `/booking` - Booking workflow
+- `/pricing` - Pricing
+- `/contact` - Contact
+- `/account` - Customer account
+- `/login` - Owner/staff sign-in and first owner setup link
+- `/accept-invitation` - One-time account activation for staff
+- `/admin/dashboard` - Operations dashboard
+- `/admin/tables` - Table management
+- `/admin/bookings` - Booking management
+- `/admin/sessions` - Live session timer and billing
+- `/admin/staff` - Owner-only staff and invitation management
 
-## Learn More
+## Database
 
-To learn more about Next.js, take a look at the following resources:
+The server uses the Supabase service-role key only in server-side code; do not expose it through a `NEXT_PUBLIC_` variable or commit it. Admin pages and management APIs verify the Auth.js session and read the user's current role from the database on every request. Row-level security blocks direct access to protected tables, while public table reads and customer booking submission remain available. Admin cancellation and invitation operations run through database functions that also check the caller's current role. All booking payments remain cash-only and are collected over the counter; no online payment provider is used.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The public booking flow intentionally does not require customer login. `GET /api/bookings` and all administrative mutations require staff or owner access; the public `POST /api/bookings` only creates a customer booking and cannot read or manage admin data. Staff can use the dashboard, bookings, and read-only tables. Sessions, staff administration, and other management sections are owner-only.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Existing MongoDB data is not copied automatically. Export and migrate it separately before switching production traffic if you need to retain those records.
