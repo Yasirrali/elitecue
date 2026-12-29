@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Pause, Play, Square, Timer } from "lucide-react";
 
 type Session = { _id: string; sessionReference: string; startTime: string; hourlyRate: number; pausedDuration?: number; pausedAt?: string; sessionStatus: string; customerId?: { name?: string }; tableId?: { name?: string } };
-type Table = { _id: string; name: string; status: string; hourlyRate: number };
+type Table = { _id: string; name: string; status: string };
 
 export default function SessionsPanel() {
   const [sessions, setSessions] = useState<Session[]>([]);

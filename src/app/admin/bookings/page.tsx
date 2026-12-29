@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CalendarDays, Plus } from "lucide-react";
+import { formatPkr } from "@/lib/pricing";
 
 type Booking = { _id: string; bookingReference: string; startTime: string; endTime: string; totalPrice: number; bookingStatus: string; customerId?: { name?: string }; tableId?: { name?: string } };
 
@@ -50,12 +51,13 @@ export default function BookingsPage() {
       {message && <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{message}</p>}
       {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
       <div className="overflow-hidden rounded-2xl border border-[#17201b]/8 bg-white">
-        <div className="grid grid-cols-[1fr_1fr_1fr_120px_100px] border-b border-[#17201b]/8 px-5 py-4 text-xs font-bold uppercase tracking-[0.12em] text-[#8a918d]"><span>Reference</span><span>Customer / Table</span><span>Time</span><span>Status</span><span>Action</span></div>
+        <div className="grid grid-cols-[1fr_1fr_1fr_110px_110px_80px] border-b border-[#17201b]/8 px-5 py-4 text-xs font-bold uppercase tracking-[0.12em] text-[#8a918d]"><span>Reference</span><span>Customer / Table</span><span>Time</span><span>Total</span><span>Status</span><span>Action</span></div>
         {loading ? <div className="p-10 text-sm text-[#8a918d]">Loading bookings…</div> : bookings.length ? bookings.map((booking) => (
-          <div key={booking._id} className="grid grid-cols-[1fr_1fr_1fr_120px_100px] items-center border-b border-[#17201b]/6 px-5 py-4 text-sm last:border-0">
+          <div key={booking._id} className="grid grid-cols-[1fr_1fr_1fr_110px_110px_80px] items-center border-b border-[#17201b]/6 px-5 py-4 text-sm last:border-0">
             <span className="font-semibold">{booking.bookingReference}</span>
             <span><b>{booking.customerId?.name ?? "Customer"}</b><small className="ml-2 text-[#8a918d]">{booking.tableId?.name}</small></span>
             <span>{new Date(booking.startTime).toLocaleTimeString("en-PK", { hour: "2-digit", minute: "2-digit" })} – {new Date(booking.endTime).toLocaleTimeString("en-PK", { hour: "2-digit", minute: "2-digit" })}</span>
+            <span className="font-semibold">{formatPkr(booking.totalPrice)}</span>
             <span className="font-bold capitalize text-emerald-700">{booking.bookingStatus}</span>
             <button type="button" disabled={busyId === booking._id || ["cancelled", "completed"].includes(booking.bookingStatus)} onClick={() => void cancelBooking(booking)} className="text-xs font-bold text-red-700 disabled:opacity-40">Cancel</button>
           </div>

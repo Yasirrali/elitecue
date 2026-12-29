@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { BookingRow, Database, SessionRow, TableRow, UserRow } from "@/lib/database.types";
+import { RATE_PER_HOUR } from "@/lib/pricing";
 
 let adminClient: SupabaseClient<Database> | undefined;
 
@@ -29,13 +30,25 @@ export function getSupabaseAdmin() {
   return adminClient;
 }
 
+/**
+ * The database prices bookings and sessions from `tables.hourly_rate`, so copy
+ * the configured rate there first. Saved bookings keep their own total_price.
+ */
+export async function syncTableRate(tableId: string) {
+  const { error } = await getSupabaseAdmin()
+    .from("tables")
+    .update({ hourly_rate: RATE_PER_HOUR })
+    .eq("id", tableId)
+    .neq("hourly_rate", RATE_PER_HOUR);
+  if (error) throw error;
+}
+
 export function toApiTable(row: TableRow) {
   return {
     _id: row.id,
     id: row.id,
     tableNumber: row.table_number,
     name: row.name,
-    hourlyRate: Number(row.hourly_rate),
     status: row.status,
     isActive: row.is_active,
     createdAt: row.created_at,

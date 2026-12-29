@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import type { TableRow, UserRow } from "@/lib/database.types";
-import { getSupabaseAdmin, toApiSession } from "@/lib/supabase";
+import { getSupabaseAdmin, syncTableRate, toApiSession } from "@/lib/supabase";
 import { requireApiRole } from "@/lib/authorization";
 
 const startSessionSchema = z.object({
@@ -74,6 +74,7 @@ export async function POST(request: NextRequest) {
     const data = parsed.data;
     const email = data.customerEmail?.trim().toLowerCase() || `walkin-${randomUUID()}@local.club`;
     const supabase = getSupabaseAdmin();
+    await syncTableRate(data.tableId);
     const { data: sessionId, error: createError } = await supabase.rpc("start_session", {
       p_session_reference: `SES-${randomUUID().slice(0, 8).toUpperCase()}`,
       p_table_id: data.tableId,

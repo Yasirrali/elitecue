@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { RefreshCw, Wrench } from "lucide-react";
 import { useAdminRole } from "@/components/admin-shell";
+import { RATE_PER_HOUR, RATE_PER_MINUTE, formatPkr } from "@/lib/pricing";
 
-type Table = { _id: string; tableNumber: number; name: string; hourlyRate: number; status: string; isActive: boolean };
+type Table = { _id: string; tableNumber: number; name: string; status: string; isActive: boolean };
 
 export default function TablesPage() {
   const role = useAdminRole();
@@ -61,7 +62,7 @@ export default function TablesPage() {
             <div key={table._id} className="rounded-2xl border border-[#17201b]/8 bg-white p-5">
               <div className="flex items-start justify-between"><div className="grid h-12 w-12 place-items-center rounded-xl bg-[#17442c] text-lg font-bold text-[#55ef91]">{table.tableNumber}</div><Wrench size={17} className="text-[#16884b]" /></div>
               <h2 className="mt-5 font-semibold">{table.name}</h2>
-              <p className="mt-1 text-sm text-[#737d77]">PKR {table.hourlyRate.toLocaleString()} / hour</p>
+              <p className="mt-1 text-sm text-[#737d77]">{formatPkr(RATE_PER_MINUTE)} / min · {formatPkr(RATE_PER_HOUR)} / hour</p>
               {role === "owner" && <div className="mt-5 flex gap-2">
                 {["available", "maintenance"].map((status) => (
                   <button key={status} onClick={() => updateStatus(table, status)} className={`rounded-full px-3 py-2 text-xs font-bold capitalize ${table.status === status ? "bg-[#17442c] text-[#8dffb6]" : "bg-[#eef4ef] text-[#68736d]"}`}>{status}</button>

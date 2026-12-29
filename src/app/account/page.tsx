@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CalendarDays, CircleDollarSign, UserRound } from "lucide-react";
 import { WebsiteHeader } from "@/components/website-header";
+import { RATE_PER_HOUR, RATE_PER_MINUTE, formatPkr } from "@/lib/pricing";
 
 export default function AccountPage() {
   return (
@@ -14,7 +15,8 @@ export default function AccountPage() {
             return <div key={String(title)} className="rounded-2xl border border-[#17201b]/8 bg-[#fbfefb] p-6"><I size={22} className="text-[#16884b]" /><p className="mt-5 font-semibold">{String(title)}</p><p className="mt-2 text-sm text-[#737d77]">View your account information.</p></div>;
           })}
         </div>
-        <Link href="/booking" className="mt-8 inline-flex rounded-full bg-[#17442c] px-6 py-3 text-sm font-bold text-white">Book another table</Link>
+        <p className="mt-8 text-sm text-[#61675f]">Table rate: <b className="text-[#111c16]">{formatPkr(RATE_PER_MINUTE)} per minute</b> ({formatPkr(RATE_PER_HOUR)} per hour), paid at the club.</p>
+        <Link href="/booking" className="mt-5 inline-flex rounded-full bg-[#17442c] px-6 py-3 text-sm font-bold text-white">Book another table</Link>
       </div>
     </main>
   );

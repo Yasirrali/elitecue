@@ -14,6 +14,7 @@ create table if not exists public.tables (
   id uuid primary key default gen_random_uuid(),
   table_number integer not null unique check (table_number > 0),
   name text not null,
+  -- Copy of the rate in src/lib/pricing.ts, refreshed by the server before pricing.
   hourly_rate numeric(10, 2) not null check (hourly_rate >= 0),
   status text not null default 'available' check (status in ('available', 'occupied', 'reserved', 'maintenance')),
   is_active boolean not null default true,

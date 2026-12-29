@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import type { TableRow, UserRow } from "@/lib/database.types";
 import { bookingSchema } from "@/lib/booking";
-import { getSupabaseAdmin, toApiBooking } from "@/lib/supabase";
+import { getSupabaseAdmin, syncTableRate, toApiBooking } from "@/lib/supabase";
 import { requireApiRole } from "@/lib/authorization";
 
 export async function GET(request: NextRequest) {
@@ -70,12 +70,13 @@ export async function POST(request: NextRequest) {
 
     const data = parsed.data;
     const supabase = getSupabaseAdmin();
+    await syncTableRate(data.tableId);
     const { data: bookingId, error: createError } = await supabase.rpc("create_booking", {
       p_booking_reference: `GB-${randomUUID().slice(0, 8).toUpperCase()}`,
       p_table_id: data.tableId,
       p_date: data.date,
       p_start_time: data.startTime,
-      p_duration: data.duration,
+      p_duration: data.durationMinutes / 60,
       p_customer_name: data.customerName,
       p_customer_email: data.customerEmail.toLowerCase(),
       p_customer_phone: data.customerPhone,

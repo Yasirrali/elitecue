@@ -29,6 +29,11 @@ Set `OWNER_EMAIL` to the designated owner email (configured locally for this pro
 - `/admin/sessions` - Live session timer and billing
 - `/admin/staff` - Owner-only staff and invitation management
 
+## Rate and contact details
+
+- The table rate is set once, in `src/lib/pricing.ts`. Every page and the booking API use it. The server copies it to `tables.hourly_rate` before pricing a booking or session, so do not edit that column by hand. Saved bookings keep the price they were made at.
+- Contact details are set in `src/lib/club.ts`, including a TODO for the club's Google Maps pin.
+
 ## Database
 
 The server uses the Supabase service-role key only in server-side code; do not expose it through a `NEXT_PUBLIC_` variable or commit it. Admin pages and management APIs verify the Auth.js session and read the user's current role from the database on every request. Row-level security blocks direct access to protected tables, while public table reads and customer booking submission remain available. Admin cancellation and invitation operations run through database functions that also check the caller's current role. All booking payments remain cash-only and are collected over the counter; no online payment provider is used.

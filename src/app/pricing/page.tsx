@@ -1,21 +1,36 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+import { DurationCalculator } from "@/components/duration-calculator";
 import { WebsiteHeader } from "@/components/website-header";
+import { RATE_PER_HOUR, RATE_PER_MINUTE, calculateTotal, formatPkr } from "@/lib/pricing";
+
+export const metadata: Metadata = {
+  title: "Rates | Elite Break",
+  description: `Every table is ${formatPkr(RATE_PER_MINUTE)} per minute (${formatPkr(RATE_PER_HOUR)} per hour). Book online, pay at the club.`,
+};
+
+const examples = [30, 60, 90, 120];
 
 export default function PricingPage() {
   return (
     <main className="min-h-screen bg-[#eef4ef]">
       <WebsiteHeader />
       <div className="mx-auto max-w-[1200px] px-5 pb-20 pt-32 lg:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#16884b]">Table pricing</p>
-        <h1 className="mt-4 font-sans text-4xl font-black tracking-[-.05em] sm:text-5xl">Simple, transparent rates.</h1>
-        <p className="mt-4 max-w-xl text-sm leading-6 text-[#61675f]">Settle up with our team over the counter when you arrive. No online checkout or payment apps.</p>
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {[["Standard", "PKR 2,200", "Tables 01, 02 & 04"], ["Premium", "PKR 2,600", "Table 03 Championship"], ["Group", "From PKR 6,600", "Three-hour sessions"]].map(([title, price, detail]) => (
-            <div key={title} className="rounded-[24px] border border-[#17201b]/8 bg-[#fbfefb] p-7">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#16884b]">{title}</p><p className="mt-5 text-3xl font-semibold">{price}</p><p className="mt-2 text-sm text-[#737d77]">{detail}</p>
-              <Link href="/booking" className="mt-8 block rounded-full bg-[#17442c] px-5 py-3 text-center text-sm font-bold text-white hover:bg-[#21643e]">Reserve now</Link>
-            </div>
-          ))}
+        <h1 className="font-sans text-4xl font-black tracking-[-.05em] sm:text-5xl">One rate for every table.</h1>
+        <p className="mt-4 max-w-xl text-sm leading-6 text-[#61675f]">Book online and pay over the counter when you arrive.</p>
+        <div className="mt-12 grid items-start gap-5 lg:grid-cols-2">
+          <div className="rounded-[24px] bg-[#10251a] p-7 text-white sm:p-9">
+            <p className="text-4xl font-black tracking-[-.04em] text-[#69f29d] sm:text-5xl">{formatPkr(RATE_PER_MINUTE)} per minute</p>
+            <p className="mt-3 text-lg text-white/75">{formatPkr(RATE_PER_HOUR)} per hour</p>
+            <dl className="mt-8 divide-y divide-white/10 border-t border-white/10">
+              {examples.map((minutes) => (
+                <div key={minutes} className="flex items-center justify-between py-3.5 text-sm">
+                  <dt className="text-white/70">{minutes} min</dt>
+                  <dd className="font-bold">{formatPkr(calculateTotal(minutes))}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <DurationCalculator />
         </div>
       </div>
     </main>

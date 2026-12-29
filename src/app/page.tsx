@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowDownRight, ArrowRight, Clock3, MapPin, Phone, Trophy, Users } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Clock3, Mail, MapPin, MessageCircle, Phone, Trophy, Users } from "lucide-react";
 import { WebsiteHeader } from "@/components/website-header";
+import { club } from "@/lib/club";
+import { RATE_PER_HOUR, RATE_PER_MINUTE, formatPkr } from "@/lib/pricing";
 
-type Table = { _id: string; tableNumber: number; name: string; hourlyRate: number; status: string; isActive: boolean };
+type Table = { _id: string; tableNumber: number; name: string; status: string; isActive: boolean };
 
 const fallback: Table[] = [
-  { _id: "1", tableNumber: 1, name: "Table 01", hourlyRate: 2200, status: "available", isActive: true },
-  { _id: "2", tableNumber: 2, name: "Table 02", hourlyRate: 2200, status: "reserved", isActive: true },
-  { _id: "3", tableNumber: 3, name: "Table 03", hourlyRate: 2600, status: "occupied", isActive: true },
-  { _id: "4", tableNumber: 4, name: "Table 04", hourlyRate: 2200, status: "available", isActive: true },
+  { _id: "1", tableNumber: 1, name: "Table 01", status: "available", isActive: true },
+  { _id: "2", tableNumber: 2, name: "Table 02", status: "reserved", isActive: true },
+  { _id: "3", tableNumber: 3, name: "Table 03", status: "occupied", isActive: true },
+  { _id: "4", tableNumber: 4, name: "Table 04", status: "available", isActive: true },
 ];
 
 export default function Home() {
@@ -52,6 +54,7 @@ export default function Home() {
                 See the rates <ArrowDownRight size={15} />
               </Link>
             </div>
+            <p className="mt-5 text-sm text-white/70"><b className="text-[#8dffb6]">{formatPkr(RATE_PER_MINUTE)} per minute</b> on every table · {formatPkr(RATE_PER_HOUR)} per hour</p>
             <div className="mt-12 flex items-center gap-5 border-t border-white/10 pt-5">
               <div className="flex -space-x-2">
                 {["#d94135", "#f0ca30", "#e7e5d7", "#2c59ad"].map((color) => <span key={color} className="h-7 w-7 rounded-full border-2 border-[#0b2116] shadow-inner" style={{ background: color }} />)}
@@ -102,7 +105,7 @@ export default function Home() {
               <div>
                 <p className="text-[9px] font-black uppercase tracking-[.22em] text-[#77847a]">Baize / 0{table.tableNumber}</p>
                     <p className="mt-2 font-sans text-lg font-bold tracking-tight">{table.name}</p>
-                <p className="mt-1 text-[11px] text-[#72776d]">PKR {table.hourlyRate.toLocaleString()} <span className="text-[#9b9b8e]">per hour</span></p>
+                <p className="mt-1 text-[11px] text-[#72776d]">{formatPkr(RATE_PER_MINUTE)} <span className="text-[#9b9b8e]">per minute</span></p>
               </div>
               <div className="text-right">
                 <span className={`inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[.12em] ${table.status === "available" ? "text-[#187442]" : table.status === "occupied" ? "text-[#bf4237]" : "text-[#a77925]"}`}>
@@ -153,7 +156,12 @@ export default function Home() {
       <footer className="bg-[#050c08] text-white">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 py-10 md:flex-row md:items-end md:justify-between lg:px-10">
           <div><p className="font-sans text-lg font-black tracking-[.15em]">ELITE BREAK</p><p className="mt-2 text-[9px] uppercase tracking-[.23em] text-[#55ef91]">A club for the love of snooker</p></div>
-          <div className="flex flex-wrap gap-6 text-[11px] text-white/55"><span className="flex items-center gap-2"><MapPin size={14} /> DHA, Karachi</span><span className="flex items-center gap-2"><Phone size={14} /> +92 300 1234567</span></div>
+          <div className="flex flex-wrap gap-6 text-[11px] text-white/55">
+            <a href={club.directionsHref} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white"><MapPin size={14} className="shrink-0" /> {club.address}</a>
+            <a href={club.phoneHref} className="flex items-center gap-2 hover:text-white"><Phone size={14} /> {club.phone}</a>
+            <a href={club.whatsappHref} className="flex items-center gap-2 hover:text-white"><MessageCircle size={14} /> WhatsApp</a>
+            <a href={club.emailHref} className="flex items-center gap-2 hover:text-white"><Mail size={14} /> {club.email}</a>
+          </div>
         </div>
       </footer>
     </main>

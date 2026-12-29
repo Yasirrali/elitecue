@@ -8,7 +8,7 @@ type Dashboard = {
   revenue: number;
   todayBookings: number;
   activeSessions: number;
-  tables: { _id: string; name: string; status: string; hourlyRate: number }[];
+  tables: { _id: string; name: string; status: string }[];
   bookings: unknown[];
 };
 

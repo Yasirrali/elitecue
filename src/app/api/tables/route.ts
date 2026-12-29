@@ -24,7 +24,7 @@ export async function GET() {
   try {
     const { data, error } = await getSupabaseAdmin()
       .from("tables")
-      .select("id,table_number,name,hourly_rate,status,is_active,created_at,updated_at")
+      .select("*")
       .order("table_number", { ascending: true });
 
     if (error) throw error;
