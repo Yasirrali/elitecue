@@ -19,7 +19,7 @@ const nav = [
   { label: "Bookings", href: "/admin/bookings", icon: CalendarDays, ownerOnly: false },
   { label: "Live Sessions", href: "/admin/sessions", icon: Timer, ownerOnly: true },
   { label: "Customers", href: "/admin/customers", icon: Users, ownerOnly: true },
-  { label: "Payments", href: "/admin/payments", icon: CircleDollarSign, ownerOnly: true },
+  { label: "Payments", href: "/admin/payments", icon: CircleDollarSign, ownerOnly: false },
   { label: "Reports", href: "/admin/reports", icon: BarChart3, ownerOnly: true },
   { label: "Staff", href: "/admin/staff", icon: UserRoundCog, ownerOnly: true },
   { label: "Settings", href: "/admin/settings", icon: Settings, ownerOnly: true },
@@ -43,11 +43,11 @@ export function AdminShell({ children, role, email }: { children: React.ReactNod
           <Link href="/admin/dashboard" className="flex items-center">
             <EliteBreakLogo />
           </Link>
-          <button className="lg:hidden" onClick={() => setOpen(false)}><X size={18} /></button>
+          <button type="button" aria-label="Close menu" className="lg:hidden" onClick={() => setOpen(false)}><X size={18} /></button>
         </div>
         <nav className="mt-5 px-3">
           {nav.filter((item) => !item.ownerOnly || role === "owner").map(({ label, href, icon: Icon }) => (
-            <Link key={href} href={href} onClick={() => setOpen(false)} className={`mb-1 flex items-center gap-3 rounded-xl px-4 py-3 text-sm ${pathname === href ? "bg-[#17442c] text-[#55ef91]" : "text-white/60 hover:bg-white/5 hover:text-white"}`}>
+            <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setOpen(false)} className={`mb-1 flex items-center gap-3 rounded-xl px-4 py-3 text-sm ${pathname === href ? "bg-[#17442c] text-[#55ef91]" : "text-white/60 hover:bg-white/5 hover:text-white"}`}>
               <Icon size={18} /><span>{label}</span>
             </Link>
           ))}
@@ -61,7 +61,7 @@ export function AdminShell({ children, role, email }: { children: React.ReactNod
       </aside>
       <div className="lg:pl-[260px]">
         <header className="sticky top-0 z-40 flex h-20 items-center justify-between border-b border-[#17201b]/8 bg-white/95 px-5 backdrop-blur-xl lg:px-8">
-          <button className="lg:hidden" onClick={() => setOpen(true)}><Menu /></button>
+          <button type="button" aria-label="Open menu" className="lg:hidden" onClick={() => setOpen(true)}><Menu /></button>
           <div className="hidden lg:block">
             <p className="text-xs text-[#8a918d] capitalize">{role} access</p>
             <p className="mt-1 text-sm font-semibold">Club operations</p>

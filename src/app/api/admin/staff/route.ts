@@ -19,6 +19,7 @@ export async function GET() {
       supabase
         .from("users")
         .select("id,email,name,role,is_active,created_at")
+        .in("role", ["owner", "staff"])
         .order("created_at", { ascending: false }),
       supabase
         .from("staff_invitations")
@@ -33,6 +34,7 @@ export async function GET() {
     return NextResponse.json({
       users: usersResult.data ?? [],
       invitations: invitationsResult.data ?? [],
+      emailReady: getInvitationEmailConfig() !== null,
     });
   } catch (error) {
     console.error("[GET /api/admin/staff] Failed", error);

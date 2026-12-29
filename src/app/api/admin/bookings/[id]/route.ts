@@ -13,6 +13,13 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
       return NextResponse.json({ error: "Invalid booking ID." }, { status: 400 });
     }
 
+    // Keep revenue honest: a paid booking must have its payment undone first.
+    const { data: booking, error: bookingError } = await getSupabaseAdmin().from("bookings").select("payment_status").eq("id", id).maybeSingle();
+    if (bookingError) throw bookingError;
+    if (booking?.payment_status === "paid") {
+      return NextResponse.json({ error: "This booking is paid. The owner needs to undo the payment before it can be cancelled." }, { status: 409 });
+    }
+
     const { data, error } = await getSupabaseAdmin().rpc("cancel_booking", {
       p_actor_id: access.user.id,
       p_booking_id: id,

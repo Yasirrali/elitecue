@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import type { TableRow, UserRow } from "@/lib/database.types";
-import { bookingSchema } from "@/lib/booking";
+import { fetchAll, fetchByIds } from "@/lib/fetch-all";
+import { bookingSchema, createDateTime } from "@/lib/booking";
+import { readClubSettings } from "@/lib/club-settings-server";
+import { formatHours, isWithinOpeningHours } from "@/lib/schedule";
 import { getSupabaseAdmin, syncTableRate, toApiBooking } from "@/lib/supabase";
 import { requireApiRole } from "@/lib/authorization";
 
@@ -17,32 +19,20 @@ export async function GET(request: NextRequest) {
     }
 
     const supabase = getSupabaseAdmin();
-    let query = supabase.from("bookings").select("*").order("start_time", { ascending: true });
-    if (date) query = query.eq("booking_date", date);
-
-    const { data: bookings, error } = await query;
-    if (error) throw error;
-
-    const customerIds = [...new Set((bookings ?? []).map((booking) => booking.customer_id))];
-    const tableIds = [...new Set((bookings ?? []).map((booking) => booking.table_id))];
-    let customers: UserRow[] = [];
-    let tables: TableRow[] = [];
-
-    if (customerIds.length) {
-      const result = await supabase.from("users").select("*").in("id", customerIds);
-      if (result.error) throw result.error;
-      customers = result.data ?? [];
-    }
-    if (tableIds.length) {
-      const result = await supabase.from("tables").select("*").in("id", tableIds);
-      if (result.error) throw result.error;
-      tables = result.data ?? [];
-    }
+    const bookings = await fetchAll((from, to) => {
+      const query = supabase.from("bookings").select("*").order("start_time", { ascending: false }).order("id").range(from, to);
+      return date ? query.eq("booking_date", date) : query;
+    });
+    const [customers, tables] = await Promise.all([
+      fetchByIds(bookings.map((booking) => booking.customer_id), (ids) => supabase.from("users").select("*").in("id", ids)),
+      fetchByIds(bookings.map((booking) => booking.table_id), (ids) => supabase.from("tables").select("*").in("id", ids)),
+    ]);
 
     const customersById = new Map(customers.map((customer) => [customer.id, customer]));
     const tablesById = new Map(tables.map((table) => [table.id, table]));
     return NextResponse.json({
-      bookings: (bookings ?? []).map((booking) =>
+      now: Date.now(),
+      bookings: bookings.map((booking) =>
         toApiBooking(
           booking,
           customersById.get(booking.customer_id) ?? null,
@@ -69,8 +59,15 @@ export async function POST(request: NextRequest) {
     }
 
     const data = parsed.data;
+    const settings = await readClubSettings();
+    if (!isWithinOpeningHours(data.startTime, data.durationMinutes, settings)) {
+      return NextResponse.json({ error: `Choose a time within opening hours, ${formatHours(settings)}.` }, { status: 400 });
+    }
+    if (!(createDateTime(data.date, data.startTime).getTime() > Date.now())) {
+      return NextResponse.json({ error: "That time has already passed. Please choose a later time." }, { status: 400 });
+    }
     const supabase = getSupabaseAdmin();
-    await syncTableRate(data.tableId);
+    await syncTableRate(data.tableId, settings.ratePerMinute);
     const { data: bookingId, error: createError } = await supabase.rpc("create_booking", {
       p_booking_reference: `GB-${randomUUID().slice(0, 8).toUpperCase()}`,
       p_table_id: data.tableId,
@@ -103,15 +100,12 @@ export async function POST(request: NextRequest) {
       .single();
     if (bookingError) throw bookingError;
 
-    const [customerResult, tableResult] = await Promise.all([
-      supabase.from("users").select("*").eq("id", booking.customer_id).single(),
-      supabase.from("tables").select("*").eq("id", booking.table_id).single(),
-    ]);
-    if (customerResult.error) throw customerResult.error;
+    const tableResult = await supabase.from("tables").select("*").eq("id", booking.table_id).single();
     if (tableResult.error) throw tableResult.error;
 
     return NextResponse.json(
-      { booking: toApiBooking(booking, customerResult.data, tableResult.data) },
+      // Anyone can call this, so it says nothing about the account behind the email.
+      { booking: toApiBooking(booking, null, tableResult.data) },
       { status: 201 },
     );
   } catch (error) {

@@ -1,7 +1,6 @@
+import { AdminGate } from "@/components/admin-gate";
 import { StaffManagement } from "./staff-management";
-import { requirePageRole } from "@/lib/authorization";
 
-export default async function StaffPage() {
-  await requirePageRole(["owner"], "/admin/staff");
-  return <StaffManagement />;
+export default function StaffPage() {
+  return <AdminGate roles={["owner"]} returnTo="/admin/staff"><StaffManagement /></AdminGate>;
 }

@@ -1,63 +1,77 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import type { TableRow, UserRow } from "@/lib/database.types";
+import { fetchByIds } from "@/lib/fetch-all";
+import { getFinishedSessions } from "@/lib/payments-server";
+import { DAY_START_MINUTE, addDays, getClubToday, slotTimestamp } from "@/lib/schedule";
+import type { FloorData, FloorTable } from "@/lib/sessions";
 import { getSupabaseAdmin, syncTableRate, toApiSession } from "@/lib/supabase";
 import { requireApiRole } from "@/lib/authorization";
+import { readClubSettings } from "@/lib/club-settings-server";
 
 const startSessionSchema = z.object({
   tableId: z.string().uuid(),
-  customerName: z.string().trim().min(2),
+  customerName: z.string().trim().min(2, "Enter the customer’s name."),
   customerEmail: z.union([z.string().email(), z.literal("")]).optional(),
   customerPhone: z.string().trim().min(1).optional(),
 }).strict();
 
+/** Every table with its live session and next booking, plus today's finished sessions. */
 export async function GET() {
+  const access = await requireApiRole(["owner"]);
+  if (!access.ok) return access.response;
+
   try {
-    const access = await requireApiRole(["owner"]);
-    if (!access.ok) return access.response;
-
+    const now = Date.now();
+    const today = getClubToday(now);
     const supabase = getSupabaseAdmin();
-    const { data: sessions, error } = await supabase
-      .from("sessions")
-      .select("*")
-      .in("session_status", ["active", "paused"])
-      .order("start_time", { ascending: false });
+    const [tablesResult, sessionsResult, bookingsResult, finished] = await Promise.all([
+      supabase.from("tables").select("*").order("table_number"),
+      supabase.from("sessions").select("*").in("session_status", ["active", "paused"]),
+      supabase.from("bookings").select("*")
+        .in("booking_status", ["confirmed", "pending"])
+        .gt("end_time", new Date(now).toISOString())
+        .lt("start_time", new Date(slotTimestamp(addDays(today, 1), DAY_START_MINUTE)).toISOString())
+        .order("start_time"),
+      getFinishedSessions(slotTimestamp(today, DAY_START_MINUTE)),
+    ]);
+    if (tablesResult.error) throw tablesResult.error;
+    if (sessionsResult.error) throw sessionsResult.error;
+    if (bookingsResult.error) throw bookingsResult.error;
+    const sessions = sessionsResult.data;
+    const bookings = bookingsResult.data;
+    const customers = await fetchByIds([...sessions, ...bookings].map((row) => row.customer_id), (ids) => supabase.from("users").select("id,name").in("id", ids));
+    const names = new Map(customers.map((customer) => [customer.id, customer.name]));
 
-    if (error) throw error;
-    const sessionRows = sessions ?? [];
-    const customerIds = [...new Set(sessionRows.map((session) => session.customer_id))];
-    const tableIds = [...new Set(sessionRows.map((session) => session.table_id))];
-    let customers: UserRow[] = [];
-    let tables: TableRow[] = [];
-
-    if (customerIds.length) {
-      const result = await supabase.from("users").select("*").in("id", customerIds);
-      if (result.error) throw result.error;
-      customers = result.data ?? [];
-    }
-    if (tableIds.length) {
-      const result = await supabase.from("tables").select("*").in("id", tableIds);
-      if (result.error) throw result.error;
-      tables = result.data ?? [];
-    }
-
-    const customersById = new Map(customers.map((customer) => [customer.id, customer]));
-    const tablesById = new Map(tables.map((table) => [table.id, table]));
-    return NextResponse.json({
-      sessions: sessionRows.map((session) =>
-        toApiSession(
-          session,
-          customersById.get(session.customer_id) ?? null,
-          tablesById.get(session.table_id) ?? null,
-        ),
-      ),
+    const tables = tablesResult.data.flatMap((table): FloorTable[] => {
+      const session = sessions.find((row) => row.table_id === table.id);
+      const booking = bookings.find((row) => row.table_id === table.id);
+      if (!table.is_active && !session) return [];
+      return [{
+        id: table.id,
+        name: table.name,
+        status: table.status,
+        session: session ? {
+          id: session.id,
+          reference: session.session_reference,
+          customerName: names.get(session.customer_id) ?? "Walk-in customer",
+          start: Date.parse(session.start_time),
+          pausedAt: session.session_status === "paused" && session.paused_at ? Date.parse(session.paused_at) : null,
+          pausedMs: Number(session.paused_duration) * 60_000,
+          ratePerMinute: Number(session.hourly_rate) / 60,
+        } : null,
+        booking: booking ? {
+          customerName: booking.customer_name || names.get(booking.customer_id) || "Customer",
+          start: Date.parse(booking.start_time),
+          end: Date.parse(booking.end_time),
+        } : null,
+      }];
     });
+    const data: FloorData = { now, tables, finished };
+    return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unable to load sessions" },
-      { status: 500 },
-    );
+    console.error("[GET /api/sessions] Failed", error);
+    return NextResponse.json({ error: "Unable to load live sessions." }, { status: 500 });
   }
 }
 
@@ -74,7 +88,7 @@ export async function POST(request: NextRequest) {
     const data = parsed.data;
     const email = data.customerEmail?.trim().toLowerCase() || `walkin-${randomUUID()}@local.club`;
     const supabase = getSupabaseAdmin();
-    await syncTableRate(data.tableId);
+    await syncTableRate(data.tableId, (await readClubSettings()).ratePerMinute);
     const { data: sessionId, error: createError } = await supabase.rpc("start_session", {
       p_session_reference: `SES-${randomUUID().slice(0, 8).toUpperCase()}`,
       p_table_id: data.tableId,
@@ -85,7 +99,7 @@ export async function POST(request: NextRequest) {
 
     if (createError) {
       if (createError.code === "P0001" && createError.message === "table_unavailable") {
-        return NextResponse.json({ error: "Table is unavailable" }, { status: 409 });
+        return NextResponse.json({ error: "This table isn’t free any more." }, { status: 409 });
       }
       throw createError;
     }

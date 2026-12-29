@@ -53,6 +53,9 @@ export type BookingRow = Timestamped & {
   payment_status: "unpaid" | "partial" | "paid" | "refunded";
   payment_method: "cash";
   notes: string;
+  /** Typed for this booking. Missing on older bookings. */
+  customer_name?: string | null;
+  customer_phone?: string | null;
 };
 
 export type BookingSlotRow = {

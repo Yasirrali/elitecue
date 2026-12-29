@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSupabaseAdmin, toApiSession } from "@/lib/supabase";
+import { describe } from "@/lib/payments-server";
 import { requireApiRole } from "@/lib/authorization";
 
 const sessionActionSchema = z.object({
@@ -33,7 +34,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         return NextResponse.json({ error: "Session not found" }, { status: 404 });
       }
       if (transitionError.code === "P0001" && transitionError.message === "invalid_session_transition") {
-        return NextResponse.json({ error: "This session cannot perform that action" }, { status: 409 });
+        return NextResponse.json({ error: "This session was already changed on another screen. The page now shows the latest." }, { status: 409 });
       }
       throw transitionError;
     }
@@ -55,6 +56,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     return NextResponse.json({
       session: toApiSession(session, customerResult.data, tableResult.data),
+      // What to print when the table is stopped.
+      invoice: session.session_status === "ended" ? (await describe([], [session]))[0] : null,
     });
   } catch (error) {
     return NextResponse.json(

@@ -1,0 +1,88 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+
+export const card = "rounded-2xl border border-[#17201b]/8 bg-white";
+export const focusRing = "focus-visible:ring-2 focus-visible:ring-[#188447] focus-visible:ring-offset-2";
+export const primaryButton = `rounded-full bg-[#17442c] px-5 py-3 text-sm font-bold text-white hover:bg-[#21643e] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;
+export const secondaryButton = `rounded-full border border-[#17201b]/12 bg-white px-4 py-3 text-sm font-semibold hover:border-[#188447] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;
+export const textInput = "rounded-xl border border-[#17201b]/12 bg-white px-4 py-3 text-sm focus:border-[#188447] focus:ring-2 focus:ring-[#188447]/20";
+
+export function PageHeader({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="text-3xl font-black tracking-tight">{title}</h1>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-[#61705f]">{description}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function Stat({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <div className={`${card} p-4 sm:p-5`}>
+      <p className="text-sm text-[#61705f]">{label}</p>
+      <p className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{value}</p>
+      <p className="mt-2 text-xs leading-5 text-[#61705f]">{note}</p>
+    </div>
+  );
+}
+
+export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <p role="alert" className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+      {message} <button type="button" onClick={onRetry} className="underline">Try again</button>
+    </p>
+  );
+}
+
+export function SegmentedControl<Id extends string>({ label, options, value, onChange }: {
+  label: string; options: readonly { id: Id; label: string }[]; value: Id | null; onChange: (id: Id) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex w-fit flex-wrap gap-1 rounded-xl bg-[#e3ebe4] p-1">
+      {options.map((option) => (
+        <button key={option.id} type="button" aria-pressed={value === option.id} onClick={() => onChange(option.id)} className={`rounded-lg px-3 py-2 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-[#188447] ${value === option.id ? "bg-white shadow-sm" : "text-[#4c5c50] hover:text-[#111c16]"}`}>{option.label}</button>
+      ))}
+    </div>
+  );
+}
+
+/** When the sign-in has ended, goes to the sign-in page and comes back here afterwards. */
+export async function fetchAdminJson<Data>(url: string, signal: AbortSignal): Promise<Data> {
+  const response = await fetch(url, { signal, cache: "no-store" });
+  if (response.status === 401) {
+    window.location.replace(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+    return new Promise<Data>(() => {});
+  }
+  if (!response.ok) throw new Error(`${url} failed (${response.status})`);
+  return response.json();
+}
+
+/** Loads JSON from an admin API. Keeps the last good data while reloading. */
+export function useAdminData<Data>(url: string) {
+  const [reloads, setReloads] = useState(0);
+  const [state, setState] = useState<{ key: string; data: Data | null; failed: boolean }>({ key: "", data: null, failed: false });
+  const key = `${url}#${reloads}`;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchAdminJson<Data>(url, controller.signal)
+      .then((data) => setState({ key, data, failed: false }))
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        console.error("Unable to load admin data", error);
+        setState((current) => ({ ...current, key, failed: true }));
+      });
+    return () => controller.abort();
+  }, [url, key]);
+
+  return {
+    data: state.data,
+    failed: state.failed && state.key === key,
+    loading: state.key !== key,
+    reload: () => setReloads((value) => value + 1),
+  };
+}

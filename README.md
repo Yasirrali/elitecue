@@ -20,18 +20,18 @@ Set `OWNER_EMAIL` to the designated owner email (configured locally for this pro
 - `/booking` - Booking workflow
 - `/pricing` - Pricing
 - `/contact` - Contact
-- `/account` - Customer account
+- `/account` - My bookings, without a login: found by booking reference and email, and remembered on the device
 - `/login` - Owner/staff sign-in and first owner setup link
 - `/accept-invitation` - One-time account activation for staff
 - `/admin/dashboard` - Operations dashboard
 - `/admin/tables` - Table management
 - `/admin/bookings` - Booking management
-- `/admin/sessions` - Live session timer and billing
+- `/admin/sessions` - Live session timer and billing; stopping a table opens its invoice to print
 - `/admin/staff` - Owner-only staff and invitation management
 
 ## Rate and contact details
 
-- The table rate is set once, in `src/lib/pricing.ts`. Every page and the booking API use it. The server copies it to `tables.hourly_rate` before pricing a booking or session, so do not edit that column by hand. Saved bookings keep the price they were made at.
+- The owner sets the table rate and opening hours in `/admin/settings`. They are stored in the `settings` table, and every page and the booking API read them from there. `src/lib/club-settings.ts` holds the defaults used until they are first saved. The server copies it to `tables.hourly_rate` before pricing a booking or session, so do not edit that column by hand. Saved bookings keep the price they were made at.
 - Contact details are set in `src/lib/club.ts`, including a TODO for the club's Google Maps pin.
 
 ## Database

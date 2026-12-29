@@ -16,30 +16,6 @@ export function createDateTime(date: string, time: string) {
   return new Date(`${date}T${time}:00+05:00`);
 }
 
-export function getClubDayRange(now = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Karachi",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const part = (type: "year" | "month" | "day") => {
-    const value = parts.find((item) => item.type === type)?.value;
-    if (!value) throw new Error(`Could not determine club date ${type}`);
-    return value;
-  };
-  const date = `${part("year")}-${part("month")}-${part("day")}`;
-  const nextDateValue = new Date(`${date}T00:00:00.000Z`);
-  nextDateValue.setUTCDate(nextDateValue.getUTCDate() + 1);
-  const nextDate = nextDateValue.toISOString().slice(0, 10);
-
-  return {
-    date,
-    start: createDateTime(date, "00:00"),
-    end: createDateTime(nextDate, "00:00"),
-  };
-}
-
 export function hasOverlap(startA: Date, endA: Date, startB: Date, endB: Date) {
   return startA < endB && endA > startB;
 }

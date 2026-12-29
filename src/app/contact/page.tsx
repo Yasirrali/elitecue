@@ -2,28 +2,34 @@ import type { Metadata } from "next";
 import { Clock3, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import { WebsiteHeader } from "@/components/website-header";
 import { club } from "@/lib/club";
+import { getClubSettings } from "@/lib/club-settings-server";
+import { formatHours } from "@/lib/schedule";
 
-export const metadata: Metadata = {
-  title: "Visit | Elite Break",
-  description: `Visit Elite Break at ${club.address}. Call or WhatsApp ${club.phone}. Open daily 10:00 AM – 2:00 AM.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getClubSettings();
+  return {
+    title: "Visit | Elite Break",
+    description: `Visit Elite Break at ${club.address}. Call or WhatsApp ${club.phone}. Open daily ${formatHours(settings)}.`,
+  };
+}
 
 const details = [
   { title: "Address", detail: club.address, Icon: MapPin },
   { title: "Phone", detail: club.phone, href: club.phoneHref, Icon: Phone },
   { title: "WhatsApp", detail: club.phone, href: club.whatsappHref, Icon: MessageCircle },
   { title: "Email", detail: club.email, href: club.emailHref, Icon: Mail },
-  { title: "Hours", detail: "Daily 10:00 – 02:00", Icon: Clock3 },
 ];
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getClubSettings();
+  const cards = [...details, { title: "Hours", detail: `Daily ${formatHours(settings)}`, href: undefined, Icon: Clock3 }];
   return (
     <main className="min-h-screen bg-[#eef4ef]">
       <WebsiteHeader />
       <div className="mx-auto max-w-[1100px] px-5 pb-20 pt-32 lg:px-8">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#16884b]">Get in touch</p><h1 className="mt-4 font-sans text-4xl font-black tracking-[-.05em] sm:text-5xl">Visit Elite Break.</h1>
         <div className="mt-12 grid gap-5 md:grid-cols-2">
-          {details.map(({ title, detail, href, Icon }) => (
+          {cards.map(({ title, detail, href, Icon }) => (
             <div key={title} className="rounded-2xl border border-[#17201b]/8 bg-[#fbfefb] p-6">
               <Icon size={20} className="text-[#16884b]" />
               <p className="mt-5 text-xs font-bold uppercase tracking-[0.14em] text-[#737d77]">{title}</p>

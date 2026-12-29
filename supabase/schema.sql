@@ -14,7 +14,7 @@ create table if not exists public.tables (
   id uuid primary key default gen_random_uuid(),
   table_number integer not null unique check (table_number > 0),
   name text not null,
-  -- Copy of the rate in src/lib/pricing.ts, refreshed by the server before pricing.
+  -- Copy of settings.pricing_rules ratePerMinute x 60, refreshed by the server before pricing.
   hourly_rate numeric(10, 2) not null check (hourly_rate >= 0),
   status text not null default 'available' check (status in ('available', 'occupied', 'reserved', 'maintenance')),
   is_active boolean not null default true,
@@ -36,6 +36,9 @@ create table if not exists public.bookings (
   payment_status text not null default 'unpaid' check (payment_status in ('unpaid', 'partial', 'paid', 'refunded')),
   payment_method text not null default 'cash' check (payment_method = 'cash'),
   notes text not null default '',
+  -- As typed for this booking. Older bookings have none and use the customer's own.
+  customer_name text,
+  customer_phone text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   check (end_time > start_time)
@@ -198,17 +201,23 @@ begin
 
   insert into public.users (name, email, phone, role)
   values (trim(p_customer_name), lower(trim(p_customer_email)), trim(p_customer_phone), 'customer')
-  on conflict (email) do update
-  set name = excluded.name, phone = excluded.phone
+  on conflict (email) do nothing
   returning id into v_customer_id;
+
+  -- A known email: use that person's record, but never change it from a public form.
+  if v_customer_id is null then
+    select id into v_customer_id from public.users where email = lower(trim(p_customer_email));
+  end if;
 
   insert into public.bookings (
     booking_reference, customer_id, table_id, booking_date, start_time, end_time,
-    duration, total_price, booking_status, payment_status, payment_method
+    duration, total_price, booking_status, payment_status, payment_method,
+    customer_name, customer_phone
   )
   values (
     p_booking_reference, v_customer_id, p_table_id, p_date, v_start, v_end,
-    p_duration, v_table.hourly_rate * p_duration, 'confirmed', 'unpaid', 'cash'
+    p_duration, v_table.hourly_rate * p_duration, 'confirmed', 'unpaid', 'cash',
+    trim(p_customer_name), trim(p_customer_phone)
   )
   returning id into v_booking_id;
 

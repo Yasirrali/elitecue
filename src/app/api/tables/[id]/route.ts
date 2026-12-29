@@ -3,10 +3,11 @@ import { NextRequest, NextResponse } from "next/server";
 import type { TableRow } from "@/lib/database.types";
 import { getSupabaseAdmin, toApiTable } from "@/lib/supabase";
 import { requireApiRole } from "@/lib/authorization";
+import { tableNameSchema } from "@/lib/tables";
 
 const tableUpdateSchema = z.object({
   tableNumber: z.number().int().positive().optional(),
-  name: z.string().trim().min(1).optional(),
+  name: tableNameSchema.optional(),
   status: z.enum(["available", "occupied", "reserved", "maintenance"]).optional(),
   isActive: z.boolean().optional(),
 }).strict().refine((value) => Object.keys(value).length > 0, "Provide at least one table field to update.");
@@ -32,7 +33,23 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (parsed.data.status !== undefined) values.status = parsed.data.status;
     if (parsed.data.isActive !== undefined) values.is_active = parsed.data.isActive;
 
-    const { data, error } = await getSupabaseAdmin()
+    const supabase = getSupabaseAdmin();
+    if (values.status !== undefined || values.is_active !== undefined) {
+      // Freeing or closing a table mid-game would let a second session start on it.
+      const { data: live, error: liveError } = await supabase.from("sessions").select("id").eq("table_id", id).in("session_status", ["active", "paused"]).limit(1);
+      if (liveError) throw liveError;
+      if (live.length) return NextResponse.json({ error: "Someone is playing on this table. Stop the session in Live Sessions first." }, { status: 409 });
+    }
+    if (values.name !== undefined) {
+      const { data: tables, error: namesError } = await supabase.from("tables").select("id,name");
+      if (namesError) throw namesError;
+      const wanted = values.name.toLowerCase();
+      if (tables.some((table) => table.id !== id && table.name.toLowerCase() === wanted)) {
+        return NextResponse.json({ error: `There is already a table called ${values.name}.` }, { status: 409 });
+      }
+    }
+
+    const { data, error } = await supabase
       .from("tables")
       .update(values)
       .eq("id", id)

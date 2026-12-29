@@ -1,5 +1,6 @@
 import "server-only";
 import { getServerSession } from "next-auth";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import type { UserRole } from "@/lib/database.types";
@@ -57,6 +58,8 @@ export async function requirePageRole(
   roles: readonly AdminRole[],
   returnTo = "/admin/dashboard",
 ): Promise<AdminUser> {
+  // next-auth reads the clock, which Next.js doesn't allow while prerendering.
+  await io();
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
   if (!userId) {

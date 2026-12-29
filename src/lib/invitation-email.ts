@@ -1,5 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
+import { club } from "@/lib/club";
+import { buildInvitationEmail, type InvitationType } from "@/lib/invitation-email-content";
 
 type InvitationEmailConfig = {
   host: string;
@@ -22,7 +24,7 @@ export function getInvitationEmailConfig(): InvitationEmailConfig | null {
   return { host, port, username, password, from, baseUrl };
 }
 
-export async function sendInvitationEmail(email: string, token: string, type: "owner" | "staff") {
+export async function sendInvitationEmail(email: string, token: string, type: InvitationType) {
   const config = getInvitationEmailConfig();
   if (!config) throw new Error("Email delivery is not configured.");
 
@@ -34,14 +36,11 @@ export async function sendInvitationEmail(email: string, token: string, type: "o
     secure: config.port === 465,
     auth: { user: config.username, pass: config.password },
   });
-  const ownerSetup = type === "owner";
 
   await transporter.sendMail({
-    from: config.from,
+    // Show the club's name in the inbox instead of a bare address.
+    from: config.from.includes("<") ? config.from : { name: club.name, address: config.from },
     to: email,
-    subject: ownerSetup ? "Set up your Elite Break owner account" : "Your Elite Break staff invitation",
-    text: ownerSetup
-      ? `Use this one-time link to create or reset the password for the configured owner account: ${invitationUrl.toString()}`
-      : `You have been invited to the Elite Break staff dashboard. Use this one-time link to create your account: ${invitationUrl.toString()}`,
+    ...buildInvitationEmail(type, invitationUrl.toString()),
   });
 }

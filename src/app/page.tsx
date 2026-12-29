@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowDownRight, ArrowRight, Clock3, Mail, MapPin, MessageCircle, Phone, Trophy, Users } from "lucide-react";
+import { useClubSettings } from "@/components/club-settings-provider";
 import { WebsiteHeader } from "@/components/website-header";
 import { club } from "@/lib/club";
-import { RATE_PER_HOUR, RATE_PER_MINUTE, formatPkr } from "@/lib/pricing";
+import { formatPkr } from "@/lib/pricing";
+import { formatHours } from "@/lib/schedule";
 
 type Table = { _id: string; tableNumber: number; name: string; status: string; isActive: boolean };
 
@@ -17,12 +19,13 @@ const fallback: Table[] = [
 ];
 
 export default function Home() {
+  const settings = useClubSettings();
   const [tables, setTables] = useState<Table[]>(fallback);
 
   useEffect(() => {
     fetch("/api/tables")
       .then((response) => response.json())
-      .then((data) => { if (data.tables?.length) setTables(data.tables); })
+      .then((data: { tables?: Table[] }) => { if (data.tables?.length) setTables(data.tables.filter((table) => table.isActive)); })
       .catch(() => undefined);
   }, []);
 
@@ -54,7 +57,7 @@ export default function Home() {
                 See the rates <ArrowDownRight size={15} />
               </Link>
             </div>
-            <p className="mt-5 text-sm text-white/70"><b className="text-[#8dffb6]">{formatPkr(RATE_PER_MINUTE)} per minute</b> on every table · {formatPkr(RATE_PER_HOUR)} per hour</p>
+            <p className="mt-5 text-sm text-white/70"><b className="text-[#8dffb6]">{formatPkr(settings.ratePerMinute)} per minute</b> on every table · {formatPkr(settings.ratePerMinute * 60)} per hour</p>
             <div className="mt-12 flex items-center gap-5 border-t border-white/10 pt-5">
               <div className="flex -space-x-2">
                 {["#d94135", "#f0ca30", "#e7e5d7", "#2c59ad"].map((color) => <span key={color} className="h-7 w-7 rounded-full border-2 border-[#0b2116] shadow-inner" style={{ background: color }} />)}
@@ -103,9 +106,9 @@ export default function Home() {
             <div key={table._id} className={`group relative flex items-center justify-between overflow-hidden border-b border-[#17201b]/10 p-5 sm:border-r lg:border-b-0 ${index === 3 ? "lg:border-r-0" : ""}`}>
               <span className="absolute inset-y-0 left-0 w-1 bg-[#25b969] opacity-0 transition-opacity group-hover:opacity-100" />
               <div>
-                <p className="text-[9px] font-black uppercase tracking-[.22em] text-[#77847a]">Baize / 0{table.tableNumber}</p>
+                <p className="text-[9px] font-black uppercase tracking-[.22em] text-[#77847a]">Baize / {String(table.tableNumber).padStart(2, "0")}</p>
                     <p className="mt-2 font-sans text-lg font-bold tracking-tight">{table.name}</p>
-                <p className="mt-1 text-[11px] text-[#72776d]">{formatPkr(RATE_PER_MINUTE)} <span className="text-[#9b9b8e]">per minute</span></p>
+                <p className="mt-1 text-[11px] text-[#72776d]">{formatPkr(settings.ratePerMinute)} <span className="text-[#9b9b8e]">per minute</span></p>
               </div>
               <div className="text-right">
                 <span className={`inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[.12em] ${table.status === "available" ? "text-[#187442]" : table.status === "occupied" ? "text-[#bf4237]" : "text-[#a77925]"}`}>
@@ -135,7 +138,7 @@ export default function Home() {
               <div><p className="font-sans text-2xl font-bold tracking-tight">The craft of the game.</p><p className="mt-3 max-w-xs text-xs leading-5 text-white/55">A calm, considered space where every shot deserves your full attention.</p></div>
             </div>
             <div className="flex min-h-44 flex-col justify-between border border-[#17201b]/10 bg-[#e2ece4] p-6">
-              <Clock3 size={21} className="text-[#16884b]" /><div><p className="font-sans text-xl font-bold tracking-tight">Open till late.</p><p className="mt-1 text-xs text-[#66736a]">Daily · 10:00 AM – 2:00 AM</p></div>
+              <Clock3 size={21} className="text-[#16884b]" /><div><p className="font-sans text-xl font-bold tracking-tight">Open till late.</p><p className="mt-1 text-xs text-[#66736a]">Daily · {formatHours(settings)}</p></div>
             </div>
             <div className="flex min-h-44 flex-col justify-between border border-[#17201b]/10 bg-[#e2ece4] p-6">
               <Users size={21} className="text-[#16884b]" /><div><p className="font-sans text-xl font-bold tracking-tight">Bring your crew.</p><p className="mt-1 text-xs text-[#66736a]">Good games are better shared.</p></div>

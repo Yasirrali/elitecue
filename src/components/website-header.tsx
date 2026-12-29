@@ -39,7 +39,8 @@ export function WebsiteHeader() {
         <div className="hidden items-center gap-2 lg:flex">
           <Link
             href="/account"
-            aria-label="My account"
+            aria-label="My bookings"
+            title="My bookings"
             className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-white/75 transition hover:border-[#55ef91]/40 hover:text-[#7af4a5]"
           >
             <CircleUserRound size={18} />
@@ -82,7 +83,7 @@ export function WebsiteHeader() {
               );
             })}
             <Link href="/account" onClick={() => setOpen(false)} className="mt-2 flex items-center gap-2 border-t border-white/10 px-4 pt-4 text-sm text-white/65">
-              <CircleUserRound size={16} /> My account
+              <CircleUserRound size={16} /> My bookings
             </Link>
           </nav>
         )}
