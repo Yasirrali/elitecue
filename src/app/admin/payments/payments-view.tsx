@@ -67,7 +67,7 @@ export function PaymentsView() {
 
       {!data ? !failed && <div role="status" className="h-72 animate-pulse rounded-2xl bg-white"><span className="sr-only">Loading payments</span></div> : (
         <>
-          <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          <div className="mb-5 grid grid-cols-2 gap-3 max-sm:[&>:last-child]:col-span-2 sm:grid-cols-3 sm:gap-4">
             <Stat label="Revenue today" value={formatPkr(sum(receivedToday))} note={countText(receivedToday.length)} />
             <Stat label="Still to collect" value={formatPkr(sum(data.toCollect))} note={`${data.toCollect.length} unpaid, up to the end of today`} />
             <Stat label={`Last ${data.receivedDays} days`} value={formatPkr(sum(data.received))} note={countText(data.received.length)} />
@@ -86,11 +86,11 @@ export function PaymentsView() {
                     <p className="mt-0.5 text-xs leading-5 text-[#61705f]">{when(item.start)} · {item.tableName} · {item.minutes} min · {item.reference}</p>
                     {item.paidAt !== null && <p className="text-xs leading-5 text-[#61705f]">Paid {when(item.paidAt)}</p>}
                   </div>
-                  <div className="ml-auto flex items-center gap-4">
-                    <b className="text-base tabular-nums">{formatPkr(item.amount)}</b>
-                    <button type="button" onClick={() => printInvoice(item)} aria-label={`Print invoice ${item.reference}`} title="Print invoice" className={`${secondaryButton} !p-2.5`}><Printer size={16} /></button>
+                  <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto sm:gap-4">
+                    <b className="mr-auto whitespace-nowrap text-base tabular-nums sm:mr-0">{formatPkr(item.amount)}</b>
+                    <button type="button" onClick={() => printInvoice(item)} aria-label={`Print invoice ${item.reference}`} title="Print invoice" className={`${secondaryButton} grid h-11 w-11 shrink-0 place-items-center !p-0`}><Printer size={16} /></button>
                     {item.paidAt === null
-                      ? <button type="button" disabled={busyId !== ""} onClick={() => void update("pay", item)} className={`${primaryButton} !px-4 !py-2.5`}>{busyId === item.id ? "Saving…" : "Mark paid"}</button>
+                      ? <button type="button" disabled={busyId !== ""} onClick={() => void update("pay", item)} className={`${primaryButton} whitespace-nowrap !px-4 !py-2.5`}>{busyId === item.id ? "Saving…" : "Mark paid"}</button>
                       : role === "owner" && <button type="button" disabled={busyId !== ""} onClick={() => void update("undo", item)} className={`rounded font-semibold text-red-700 underline-offset-2 hover:underline disabled:opacity-50 ${focusRing}`}>Undo</button>}
                   </div>
                 </li>

@@ -160,7 +160,7 @@ export default function SessionsPanel() {
         <>
           <p className="mt-2 text-sm leading-6 text-[#61705f]">{status === "maintenance" ? "Under maintenance." : `Marked as ${status}, but no session is running.`}</p>
           {status === "maintenance"
-            ? <Link href="/admin/tables" className={`mt-4 inline-block rounded text-sm font-semibold text-[#17442c] underline underline-offset-2 ${focusRing}`}>Change in Tables</Link>
+            ? <Link href="/admin/tables" className={`tap mt-4 inline-block rounded text-sm font-semibold text-[#17442c] underline underline-offset-2 ${focusRing}`}>Change in Tables</Link>
             : <button type="button" disabled={busy} onClick={() => void run(() => send(`/api/tables/${id}`, "PATCH", { status: "available" }))} className={`mt-4 ${secondaryButton} ${small}`}>Make available</button>}
         </>
       );

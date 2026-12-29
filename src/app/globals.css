@@ -99,6 +99,18 @@ button, a { transition: 180ms ease; }
 .booking-input::placeholder { color: #a0aaa2; }
 .booking-input:hover { border-color: #b6d7bf; }
 .booking-input:focus { border-color: #28aa5e; background: #fff; box-shadow: 0 0 0 3px rgba(85,239,145,.18); outline: none; }
+/* Below 16px, iPhones zoom the whole page in when a field is tapped. */
+@media (max-width: 639px), (pointer: coarse) {
+  input, select, textarea, .booking-input { font-size: 16px; }
+}
+/* Text links and text buttons get a finger-sized tap area on touch screens. */
+@media (max-width: 639px), (pointer: coarse) {
+  .tap { display: inline-flex; align-items: center; min-height: 44px; }
+  summary { padding-block: 14px; }
+}
+@media (max-width: 1023px) {
+  body:has([data-drawer="open"]) { overflow: hidden; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .confirm-dialog[open], .confirm-dialog[open]::backdrop { animation: dialog-in .16s ease-out; }
   @keyframes dialog-in { from { opacity: 0; } }

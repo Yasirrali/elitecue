@@ -55,15 +55,15 @@ export function AcceptInvitationForm() {
           <form onSubmit={submit} className="mt-7 grid gap-4">
             <label className="grid gap-2 text-xs font-bold text-[#31443a]">
               Full name
-              <input required minLength={2} maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className="rounded-xl border border-[#dfe8e0] px-4 py-3 text-sm outline-none focus:border-[#27ad5e]" />
+              <input required minLength={2} maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className="w-full min-w-0 rounded-xl border border-[#dfe8e0] px-4 py-3 text-sm outline-none focus:border-[#27ad5e]" />
             </label>
             <label className="grid gap-2 text-xs font-bold text-[#31443a]">
               Phone number
-              <input required minLength={7} maxLength={30} autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} className="rounded-xl border border-[#dfe8e0] px-4 py-3 text-sm outline-none focus:border-[#27ad5e]" />
+              <input required minLength={7} maxLength={30} autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} className="w-full min-w-0 rounded-xl border border-[#dfe8e0] px-4 py-3 text-sm outline-none focus:border-[#27ad5e]" />
             </label>
             <label className="grid gap-2 text-xs font-bold text-[#31443a]">
               Password
-              <input required type="password" minLength={12} maxLength={72} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="rounded-xl border border-[#dfe8e0] px-4 py-3 text-sm outline-none focus:border-[#27ad5e]" />
+              <input required type="password" minLength={12} maxLength={72} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="w-full min-w-0 rounded-xl border border-[#dfe8e0] px-4 py-3 text-sm outline-none focus:border-[#27ad5e]" />
               <span className="font-normal text-[#748178]">Use at least 12 characters.</span>
             </label>
             {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}

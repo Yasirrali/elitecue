@@ -12,7 +12,7 @@ import type { ManagedTable, TablesData } from "@/lib/tables";
 
 const REFRESH_MS = 30_000;
 const small = "!px-4 !py-2.5";
-const linkButton = `rounded text-sm font-semibold text-[#17442c] underline-offset-2 hover:underline disabled:opacity-50 ${focusRing}`;
+const linkButton = `tap rounded text-sm font-semibold text-[#17442c] underline-offset-2 hover:underline disabled:opacity-50 ${focusRing}`;
 
 async function send(url: string, method: "POST" | "PATCH", body?: object) {
   const response = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body && JSON.stringify(body) });

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, CircleUserRound, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { EliteBreakLogo } from "@/components/elite-break-logo";
 
 const links = [
@@ -14,6 +14,13 @@ const links = [
 
 export function WebsiteHeader() {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3">
@@ -58,17 +65,18 @@ export function WebsiteHeader() {
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="mobile-navigation"
-          className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-white lg:hidden"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/10 text-white lg:hidden"
           onClick={() => setOpen((value) => !value)}
         >
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>
 
+        {open && <div aria-hidden="true" className="fixed inset-0 -z-10 h-dvh lg:hidden" onClick={() => setOpen(false)} />}
         {open && (
           <nav
             id="mobile-navigation"
             aria-label="Mobile navigation"
-            className="absolute left-0 right-0 top-[76px] rounded-2xl border border-white/10 bg-[#07120d]/98 p-3 shadow-2xl backdrop-blur-2xl lg:hidden"
+            className="absolute left-0 right-0 top-[76px] max-h-[calc(100dvh-100px)] overflow-y-auto rounded-2xl border border-white/10 bg-[#07120d] p-3 shadow-2xl backdrop-blur-2xl lg:hidden"
           >
             {links.map(([label, href]) => {
               return (
@@ -76,14 +84,17 @@ export function WebsiteHeader() {
                   key={href}
                   href={href}
                   onClick={() => setOpen(false)}
-                  className="mb-1 flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold text-white/75 transition hover:bg-white/[.06] hover:text-[#7af4a5] last:mb-0"
+                  className="mb-1 flex items-center justify-between rounded-xl px-4 py-3.5 text-base font-semibold text-white/75 transition hover:bg-white/[.06] hover:text-[#7af4a5] last:mb-0"
                 >
                   {label}
                 </Link>
               );
             })}
-            <Link href="/account" onClick={() => setOpen(false)} className="mt-2 flex items-center gap-2 border-t border-white/10 px-4 pt-4 text-sm text-white/65">
-              <CircleUserRound size={16} /> My bookings
+            <Link href="/account" onClick={() => setOpen(false)} className="mt-2 flex items-center gap-2 border-t border-white/10 px-4 py-4 text-base text-white/75">
+              <CircleUserRound size={18} /> My bookings
+            </Link>
+            <Link href="/booking" onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-xl bg-[#55ef91] px-4 py-3.5 text-sm font-bold text-[#07120d]">
+              Book a frame <ArrowUpRight size={16} />
             </Link>
           </nav>
         )}

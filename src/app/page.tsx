@@ -37,7 +37,7 @@ export default function Home() {
         <div className="pointer-events-none absolute -right-16 top-44 h-[400px] w-[400px] rounded-full border border-white/5" />
         <div className="relative mx-auto grid min-h-[640px] max-w-[1440px] items-center gap-8 px-5 py-14 lg:grid-cols-[.95fr_1.05fr] lg:px-10">
           <div className="relative z-10 pb-6">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#55ef91]/35 bg-[#55ef91]/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[.25em] text-[#8dffb6]">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#55ef91]/35 bg-[#55ef91]/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[.16em] text-[#8dffb6] sm:tracking-[.25em]">
               <span className="h-2 w-2 rounded-full bg-[#55ef91] shadow-[0_0_12px_#55ef91]" />
               Karachi · Est. for players
             </div>
@@ -62,11 +62,11 @@ export default function Home() {
               <div className="flex -space-x-2">
                 {["#d94135", "#f0ca30", "#e7e5d7", "#2c59ad"].map((color) => <span key={color} className="h-7 w-7 rounded-full border-2 border-[#0b2116] shadow-inner" style={{ background: color }} />)}
               </div>
-              <p className="text-[11px] tracking-wide text-white/50">A proper club for the love of the game</p>
+              <p className="text-xs tracking-wide text-white/60">A proper club for the love of the game</p>
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[680px] px-2 pb-10 pt-6 sm:px-8 lg:mt-4">
+          <div className="relative mx-auto w-full max-w-[680px] px-2 pb-16 pt-6 sm:px-8 lg:mt-4">
             <div className="absolute inset-8 rounded-full bg-[#38db79]/20 blur-3xl" />
             <div className="snooker-table felt-noise">
               <span className="table-baulk-line" /><span className="table-d" />
@@ -90,11 +90,11 @@ export default function Home() {
             </div>
             <div className="absolute bottom-1 left-0 flex items-center gap-3 border border-white/10 bg-[#08120e]/85 px-4 py-3 backdrop-blur-md">
               <span className="h-2 w-2 rounded-full bg-[#55ef91] shadow-[0_0_9px_#55ef91]" />
-              <span className="text-[9px] font-bold uppercase tracking-[.2em] text-white/75">Championship cloth · Ready when you are</span>
+              <span className="text-[11px] font-bold uppercase tracking-[.08em] text-white/75 sm:tracking-[.2em]">Championship cloth · Ready when you are</span>
             </div>
             <div className="absolute right-0 top-0 hidden border border-[#55ef91]/30 bg-[#08120e]/80 px-4 py-3 text-right backdrop-blur-md sm:block">
               <p className="font-serif text-2xl text-[#69f29d]">147</p>
-              <p className="text-[8px] uppercase tracking-[.22em] text-white/50">The perfect break</p>
+              <p className="text-[11px] uppercase tracking-[.22em] text-white/50">The perfect break</p>
             </div>
           </div>
         </div>
@@ -106,12 +106,12 @@ export default function Home() {
             <div key={table._id} className={`group relative flex items-center justify-between overflow-hidden border-b border-[#17201b]/10 p-5 sm:border-r lg:border-b-0 ${index === 3 ? "lg:border-r-0" : ""}`}>
               <span className="absolute inset-y-0 left-0 w-1 bg-[#25b969] opacity-0 transition-opacity group-hover:opacity-100" />
               <div>
-                <p className="text-[9px] font-black uppercase tracking-[.22em] text-[#77847a]">Baize / {String(table.tableNumber).padStart(2, "0")}</p>
+                <p className="text-[11px] font-black uppercase tracking-[.22em] text-[#77847a]">Baize / {String(table.tableNumber).padStart(2, "0")}</p>
                     <p className="mt-2 font-sans text-lg font-bold tracking-tight">{table.name}</p>
-                <p className="mt-1 text-[11px] text-[#72776d]">{formatPkr(settings.ratePerMinute)} <span className="text-[#9b9b8e]">per minute</span></p>
+                <p className="mt-1 text-xs text-[#61675f]">{formatPkr(settings.ratePerMinute)} <span className="text-[#61675f]">per minute</span></p>
               </div>
               <div className="text-right">
-                <span className={`inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[.12em] ${table.status === "available" ? "text-[#187442]" : table.status === "occupied" ? "text-[#bf4237]" : "text-[#a77925]"}`}>
+                <span className={`inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[.12em] ${table.status === "available" ? "text-[#187442]" : table.status === "occupied" ? "text-[#bf4237]" : "text-[#a77925]"}`}>
                   <span className={`h-1.5 w-1.5 rounded-full ${table.status === "available" ? "bg-[#1d9857]" : table.status === "occupied" ? "bg-[#d44d42]" : "bg-[#d3a13d]"}`} />
                   {table.status}
                 </span>
@@ -121,13 +121,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1440px] px-5 py-24 lg:px-10 lg:py-32">
+      <section className="mx-auto max-w-[1440px] px-5 py-16 sm:py-24 lg:px-10 lg:py-32">
         <div className="grid gap-14 lg:grid-cols-[.8fr_1.2fr]">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[.25em] text-[#16884b]">Not just a table. Your table.</p>
+            <p className="text-[11px] font-black uppercase tracking-[.25em] text-[#16884b]">Not just a table. Your table.</p>
             <h2 className="mt-5 max-w-lg font-sans text-4xl font-black leading-[1.02] tracking-[-.055em] sm:text-5xl">Made for the long game.</h2>
             <p className="mt-6 max-w-md text-sm leading-7 text-[#61675f]">A serious snooker room, without the noise. True-roll cloth, tournament lighting and room to settle into the match. Walk in for a frame; stay for the session.</p>
-            <Link href="/booking" className="mt-8 inline-flex items-center gap-3 border-b border-[#16884b] pb-2 text-xs font-black uppercase tracking-[.16em] text-[#145b36]">
+            <Link href="/booking" className="mt-6 inline-flex min-h-11 items-center gap-3 border-b border-[#16884b] text-xs font-black uppercase tracking-[.16em] text-[#145b36]">
               Find your next frame <ArrowRight size={15} />
             </Link>
           </div>
@@ -149,7 +149,7 @@ export default function Home() {
 
       <section className="bg-[#08120e] text-white">
         <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-8 px-5 py-16 sm:flex-row sm:items-center lg:px-10">
-          <div><p className="text-[10px] font-black uppercase tracking-[.25em] text-[#55ef91]">Rack &apos;em up</p><h2 className="mt-3 font-sans text-3xl font-black tracking-[-.045em] sm:text-4xl">Your table is waiting.</h2></div>
+          <div><p className="text-[11px] font-black uppercase tracking-[.25em] text-[#55ef91]">Rack &apos;em up</p><h2 className="mt-3 font-sans text-3xl font-black tracking-[-.045em] sm:text-4xl">Your table is waiting.</h2></div>
           <Link href="/booking" className="group flex items-center gap-4 bg-[#55ef91] px-6 py-4 text-xs font-black uppercase tracking-[.14em] text-[#08120e] hover:bg-[#8dffb6]">
             Make a reservation <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
           </Link>
@@ -158,12 +158,12 @@ export default function Home() {
 
       <footer className="bg-[#050c08] text-white">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 py-10 md:flex-row md:items-end md:justify-between lg:px-10">
-          <div><p className="font-sans text-lg font-black tracking-[.15em]">ELITE BREAK</p><p className="mt-2 text-[9px] uppercase tracking-[.23em] text-[#55ef91]">A club for the love of snooker</p></div>
-          <div className="flex flex-wrap gap-6 text-[11px] text-white/55">
-            <a href={club.directionsHref} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white"><MapPin size={14} className="shrink-0" /> {club.address}</a>
-            <a href={club.phoneHref} className="flex items-center gap-2 hover:text-white"><Phone size={14} /> {club.phone}</a>
-            <a href={club.whatsappHref} className="flex items-center gap-2 hover:text-white"><MessageCircle size={14} /> WhatsApp</a>
-            <a href={club.emailHref} className="flex items-center gap-2 hover:text-white"><Mail size={14} /> {club.email}</a>
+          <div><p className="font-sans text-lg font-black tracking-[.15em]">ELITE BREAK</p><p className="mt-2 text-[11px] uppercase tracking-[.23em] text-[#55ef91]">A club for the love of snooker</p></div>
+          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/65 sm:text-xs">
+            <a href={club.directionsHref} target="_blank" rel="noopener noreferrer" className="tap flex items-center gap-2 hover:text-white"><MapPin size={14} className="shrink-0" /> {club.address}</a>
+            <a href={club.phoneHref} className="tap flex items-center gap-2 hover:text-white"><Phone size={14} /> {club.phone}</a>
+            <a href={club.whatsappHref} className="tap flex items-center gap-2 hover:text-white"><MessageCircle size={14} /> WhatsApp</a>
+            <a href={club.emailHref} className="tap flex items-center gap-2 hover:text-white"><Mail size={14} /> {club.email}</a>
           </div>
         </div>
       </footer>

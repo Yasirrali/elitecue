@@ -63,15 +63,15 @@ export function CustomersView() {
       {failed && <LoadError message="Couldn’t load customers." onRetry={reload} />}
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <label className="relative min-w-[220px] flex-1">
+        <label className="relative min-w-full flex-1 sm:min-w-[220px]">
           <span className="sr-only">Search by name, phone or email</span>
           <Search size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#61705f]" />
           <input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setLimit(PAGE_SIZE); }} placeholder="Search name, phone or email" className={`${textInput} w-full pl-10`} />
         </label>
         <SegmentedControl label="Customer type" options={groups} value={group} onChange={(id) => { setGroup(id); setLimit(PAGE_SIZE); }} />
-        <label className="flex items-center gap-2 text-sm text-[#61705f]">
+        <label className="flex w-full items-center gap-2 whitespace-nowrap text-sm text-[#61705f] sm:w-auto">
           Sort by
-          <select value={sort} onChange={(event) => setSort(event.target.value as keyof typeof sorts)} className={`${textInput} text-[#111c16]`}>
+          <select value={sort} onChange={(event) => setSort(event.target.value as keyof typeof sorts)} className={`${textInput} min-w-0 flex-1 text-[#111c16]`}>
             {Object.entries(sorts).map(([id, option]) => <option key={id} value={id}>{option.label}</option>)}
           </select>
         </label>
@@ -90,8 +90,8 @@ export function CustomersView() {
                 <li key={customer.id} className="border-t border-[#17201b]/6">
                   <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? "" : customer.id)} className={`grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-5 py-4 text-left text-sm hover:bg-[#f7f9f7] md:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr_20px] ${focusRing}`}>
                     <span className="min-w-0">
-                      <b className="block truncate font-semibold">{customer.name}</b>
-                      <span className="block truncate text-xs text-[#61705f]">{customer.walkIn ? "Walk-in" : [customer.phone, customer.email].filter(Boolean).join(" · ")}</span>
+                      <b className="block break-words font-semibold">{customer.name}</b>
+                      <span className="block break-words text-xs leading-5 text-[#61705f]">{customer.walkIn ? "Walk-in" : [customer.phone, customer.email].filter(Boolean).join(" · ")}</span>
                     </span>
                     <span className="text-right md:text-left"><b className="block font-semibold tabular-nums">{formatPkr(customer.value)}</b><span className="text-xs text-[#61705f]">{customer.visits} {customer.visits === 1 ? "visit" : "visits"}{customer.cancelled ? `, ${customer.cancelled} cancelled` : ""}</span></span>
                     <span><span className="text-xs text-[#61705f] md:block">Last visit </span>{customer.lastVisit ? shortDate(customer.lastVisit) : "None yet"}</span>
@@ -100,8 +100,8 @@ export function CustomersView() {
                   </button>
                   {open && (
                     <div className="bg-[#f7f9f7] px-5 py-4">
-                      {customer.phone && <a href={`tel:${customer.phone.replace(/[^\d+]/g, "")}`} className="mb-3 mr-5 inline-block text-sm font-semibold text-[#17442c] underline underline-offset-2">Call {customer.phone}</a>}
-                      {customer.email && <a href={`mailto:${customer.email}`} className="mb-3 inline-block break-all text-sm font-semibold text-[#17442c] underline underline-offset-2">Email {customer.email}</a>}
+                      {customer.phone && <a href={`tel:${customer.phone.replace(/[^\d+]/g, "")}`} className="tap mb-3 mr-5 inline-block text-sm font-semibold text-[#17442c] underline underline-offset-2">Call {customer.phone}</a>}
+                      {customer.email && <a href={`mailto:${customer.email}`} className="tap mb-3 inline-block break-all text-sm font-semibold text-[#17442c] underline underline-offset-2">Email {customer.email}</a>}
                       <History id={customer.id} />
                     </div>
                   )}

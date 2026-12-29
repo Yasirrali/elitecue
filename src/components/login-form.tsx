@@ -73,11 +73,11 @@ export function LoginForm() {
         <form onSubmit={submit} className="mt-7 grid gap-4">
           <label className="grid gap-2 text-xs font-bold text-[#31443a]">
             Email address
-            <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="rounded-xl border border-[#dfe8e0] px-4 py-3 text-sm font-medium outline-none focus:border-[#27ad5e]" />
+            <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="w-full min-w-0 rounded-xl border border-[#dfe8e0] px-4 py-3 text-sm font-medium outline-none focus:border-[#27ad5e]" />
           </label>
           <label className="grid gap-2 text-xs font-bold text-[#31443a]">
             Password
-            <input required type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="rounded-xl border border-[#dfe8e0] px-4 py-3 text-sm font-medium outline-none focus:border-[#27ad5e]" />
+            <input required type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="w-full min-w-0 rounded-xl border border-[#dfe8e0] px-4 py-3 text-sm font-medium outline-none focus:border-[#27ad5e]" />
           </label>
           {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
           {message && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</p>}
@@ -87,7 +87,7 @@ export function LoginForm() {
         </form>
         <div className="mt-7 border-t border-[#e8eee9] pt-5">
           <p className="text-xs leading-5 text-[#748178]">First-time owner? A one-time setup link can only be sent to the owner email configured on the server.</p>
-          <button type="button" disabled={busy} onClick={requestOwnerSetup} className="mt-3 text-sm font-bold text-[#16884b] underline-offset-4 hover:underline disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={requestOwnerSetup} className="tap mt-3 text-sm font-bold text-[#16884b] underline-offset-4 hover:underline disabled:opacity-50">
             Send owner setup link
           </button>
         </div>

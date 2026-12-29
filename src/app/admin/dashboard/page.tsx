@@ -39,14 +39,17 @@ function Schedule({ data }: { data: DashboardData }) {
   const initialPosition = useRef(position(data.now));
   useEffect(() => {
     const element = scroller.current;
-    if (element) element.scrollLeft = (element.scrollWidth * initialPosition.current) / 100 - element.clientWidth / 3;
+    if (element) {
+      // 80px of table names on the left stay in view, plus 24px of space on the right.
+      element.scrollLeft = ((element.scrollWidth - 104) * initialPosition.current) / 100 - (element.clientWidth - 80) / 3;
+    }
   }, []);
 
   return (
     <section className={`${card} p-5`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-bold">Today’s schedule <span className="ml-1 text-sm font-normal text-[#61705f]">{Math.round(data.bookedShare * 100)}% of table time booked</span></h2>
-        <div className="flex gap-4 text-xs text-[#61705f]">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#61705f]">
           <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-[#cfe9d7]" />Booking</span>
           <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-[#e6ebe7]" />Finished</span>
           <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-[#17442c]" />Live session</span>
@@ -54,7 +57,8 @@ function Schedule({ data }: { data: DashboardData }) {
       </div>
       <div ref={scroller} className="mt-5 overflow-x-auto pb-1">
         <div className="min-w-[760px]">
-          <div className="ml-24 mr-6 flex h-5 text-xs text-[#61705f]">
+          <div className="mr-6 flex h-5 text-xs text-[#61705f]">
+            <span className="sticky left-0 z-10 mr-6 w-14 shrink-0 bg-white sm:w-[72px]" />
             <div className="relative w-full">
               {hourMarks.map((minute) => (
                 <span key={minute} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${position(slotTimestamp(data.today, minute))}%` }}>{formatTime(minute).replace(":00", "")}</span>
@@ -63,7 +67,7 @@ function Schedule({ data }: { data: DashboardData }) {
           </div>
           {data.tables.map((table) => (
             <div key={table.id} className="flex items-center border-t border-[#17201b]/6 py-2">
-              <p className="w-24 shrink-0 text-sm font-semibold">{table.name}</p>
+              <p className="sticky left-0 z-10 -my-2 flex w-20 shrink-0 items-center self-stretch bg-white pr-2 text-sm font-semibold sm:w-24"><span className="min-w-0 break-words">{table.name}</span></p>
               <div className={`relative mr-6 h-11 flex-1 rounded-lg ${table.state === "maintenance" ? "bg-[#f7f1e6]" : "bg-[#f5f8f5]"}`}>
                 {hourMarks.map((minute) => <i key={minute} className="absolute inset-y-0 w-px bg-[#17201b]/6" style={{ left: `${position(slotTimestamp(data.today, minute))}%` }} />)}
                 {table.state === "maintenance" && <span className="absolute inset-y-0 left-3 flex items-center text-xs text-[#7a5316]">Maintenance</span>}
@@ -71,14 +75,14 @@ function Schedule({ data }: { data: DashboardData }) {
                   <div
                     key={booking.id}
                     title={`${booking.customerName}, ${formatClock(booking.start)} – ${formatClock(booking.end)}, ${formatPkr(booking.total)}`}
-                    className={`absolute inset-y-1 overflow-hidden rounded-md border border-white px-1.5 py-0.5 text-[11px] leading-4 font-semibold ${booking.end <= data.now ? "bg-[#e6ebe7] text-[#56635a]" : "bg-[#cfe9d7] text-[#123a25]"}`}
+                    className={`absolute inset-y-1 overflow-hidden rounded-md border border-white px-1.5 py-0.5 text-xs leading-4 font-semibold ${booking.end <= data.now ? "bg-[#e6ebe7] text-[#56635a]" : "bg-[#cfe9d7] text-[#123a25]"}`}
                     style={{ left: `${position(booking.start)}%`, width: `${position(booking.end) - position(booking.start)}%` }}
                   >
                     <span className="line-clamp-2">{booking.customerName}</span>
                   </div>
                 ))}
                 {table.state === "in_use" && table.since !== null && (
-                  <div title={`${table.customerName}, live since ${formatClock(table.since)}`} className="absolute inset-y-1 min-w-1.5 overflow-hidden rounded-md border border-white bg-[#17442c] px-1.5 py-0.5 text-[11px] leading-4 font-semibold text-white" style={{ left: `${position(table.since)}%`, width: `${position(data.now) - position(table.since)}%` }}>
+                  <div title={`${table.customerName}, live since ${formatClock(table.since)}`} className="absolute inset-y-1 min-w-1.5 overflow-hidden rounded-md border border-white bg-[#17442c] px-1.5 py-0.5 text-xs leading-4 font-semibold text-white" style={{ left: `${position(table.since)}%`, width: `${position(data.now) - position(table.since)}%` }}>
                     <span className="line-clamp-2">{table.customerName}</span>
                   </div>
                 )}
@@ -87,7 +91,7 @@ function Schedule({ data }: { data: DashboardData }) {
             </div>
           ))}
           {showNow && (
-            <div className="ml-24 mr-6"><div className="relative h-5">
+            <div className="mr-6 flex"><span className="sticky left-0 z-10 mr-6 w-14 shrink-0 bg-white sm:w-[72px]" /><div className="relative h-5 w-full">
               <span className="absolute -translate-x-1/2 whitespace-nowrap text-xs font-semibold text-[#c2410c]" style={{ left: `${position(data.now)}%` }}>Now {formatClock(data.now)}</span>
             </div></div>
           )}
@@ -110,22 +114,22 @@ function Upcoming({ bookings, today }: { bookings: DashboardBooking[]; today: st
     <section className={`${card} p-5`}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-bold">Coming up</h2>
-        <Link href="/admin/bookings" className={`rounded text-xs font-semibold text-[#17442c] underline-offset-2 hover:underline ${focusRing}`}>All bookings</Link>
+        <Link href="/admin/bookings" className={`tap rounded text-xs font-semibold text-[#17442c] underline-offset-2 hover:underline ${focusRing}`}>All bookings</Link>
       </div>
       {bookings.length ? (
         <ul className="mt-3 divide-y divide-[#17201b]/6">
           {bookings.map((booking) => (
             <li key={booking.id} className="flex items-center gap-4 py-3 text-sm">
-              <div className="w-24 shrink-0">
+              <div className="w-20 shrink-0 sm:w-24">
                 <p className="font-bold tabular-nums">{formatClock(booking.start)}</p>
                 <p className="text-xs text-[#61705f]">{dayName(booking)}</p>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{booking.customerName}</p>
+                <p className="break-words font-semibold">{booking.customerName}</p>
                 <p className="text-xs text-[#61705f]">{booking.tableName} · {Math.round((booking.end - booking.start) / 60_000)} min · {formatPkr(booking.total)}</p>
               </div>
               {booking.customerPhone && (
-                <a href={`tel:${booking.customerPhone.replace(/[^\d+]/g, "")}`} aria-label={`Call ${booking.customerName}`} title={booking.customerPhone} className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#17201b]/10 text-[#17442c] hover:border-[#188447] ${focusRing}`}><Phone size={16} /></a>
+                <a href={`tel:${booking.customerPhone.replace(/[^\d+]/g, "")}`} aria-label={`Call ${booking.customerName}`} title={booking.customerPhone} className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#17201b]/10 text-[#17442c] hover:border-[#188447] ${focusRing}`}><Phone size={16} /></a>
               )}
             </li>
           ))}
@@ -177,7 +181,7 @@ export default function DashboardPage() {
 
       {error && (
         <p role="alert" className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
-          {data ? "Couldn’t refresh. These figures may be out of date." : "Couldn’t load the dashboard."} <button type="button" onClick={refresh} className="underline">Try again</button>
+          {data ? "Couldn’t refresh. These figures may be out of date." : "Couldn’t load the dashboard."} <button type="button" onClick={refresh} className="tap underline">Try again</button>
         </p>
       )}
 
@@ -204,14 +208,14 @@ export default function DashboardPage() {
               <section className={`${card} p-5`}>
                 <div className="flex items-baseline justify-between gap-3">
                   <h2 className="font-bold">Tables right now</h2>
-                  <Link href="/admin/tables" className={`rounded text-xs font-semibold text-[#17442c] underline-offset-2 hover:underline ${focusRing}`}>Manage tables</Link>
+                  <Link href="/admin/tables" className={`tap rounded text-xs font-semibold text-[#17442c] underline-offset-2 hover:underline ${focusRing}`}>Manage tables</Link>
                 </div>
                 <ul className="mt-3 divide-y divide-[#17201b]/6">
                   {data.tables.map((table) => {
                     const [detail, next] = tableDetail(table);
                     return (
                       <li key={table.id} className="flex items-center justify-between gap-4 py-3 text-sm">
-                        <div className="min-w-0"><p className="font-semibold">{table.name}</p><p className="truncate text-xs text-[#61705f]">{[detail, next].filter(Boolean).join(" · ")}</p></div>
+                        <div className="min-w-0"><p className="font-semibold">{table.name}</p><p className="break-words text-xs leading-5 text-[#61705f]">{[detail, next].filter(Boolean).join(" · ")}</p></div>
                         <span className="flex shrink-0 items-center gap-2 text-xs font-semibold"><i className={`h-2.5 w-2.5 rounded-full ${states[table.state].dot}`} />{states[table.state].label}</span>
                       </li>
                     );

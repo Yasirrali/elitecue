@@ -10,7 +10,7 @@ type Invitation = { id: string; email: string; created_at: string; expires_at: s
 type StaffData = { users: TeamMember[]; invitations: Invitation[]; emailReady: boolean };
 
 const shortDate = (value: string) => formatDate(getCalendarDate(Date.parse(value)), { day: "numeric", month: "short", year: "numeric" });
-const linkButton = `rounded text-sm font-semibold underline-offset-2 hover:underline disabled:opacity-50 ${focusRing}`;
+const linkButton = `tap rounded text-sm font-semibold underline-offset-2 hover:underline disabled:opacity-50 ${focusRing}`;
 
 async function send(url: string, method: string, body?: unknown) {
   const response = await fetch(url, {

@@ -164,7 +164,7 @@ export function MyBookings() {
           </>
         )}
         {!empty && !loading && (
-          <p className="mt-5 text-sm leading-6 text-[#61705f]">Your bookings are remembered on this device only. Using a shared one? <button type="button" onClick={() => void forget()} className={`rounded font-semibold text-[#17442c] underline underline-offset-2 ${focusRing}`}>Remove them from here</button></p>
+          <p className="mt-5 text-sm leading-6 text-[#61705f]">Your bookings are remembered on this device only. Using a shared one? <button type="button" onClick={() => void forget()} className={`tap rounded font-semibold text-[#17442c] underline underline-offset-2 ${focusRing}`}>Remove them from here</button></p>
         )}
       </div>
       <FindBooking />

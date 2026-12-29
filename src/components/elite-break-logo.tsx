@@ -25,7 +25,7 @@ export function EliteBreakLogo({ compact = false }: EliteBreakLogoProps) {
       {!compact && (
         <span className="leading-none">
           <span className="block font-sans text-[17px] font-black tracking-[.12em] text-white">ELITE <span className="text-[#55ef91]">BREAK</span></span>
-          <span className="mt-1.5 block text-[8px] font-bold tracking-[.3em] text-white/55">SNOOKER CLUB</span>
+          <span className="mt-1.5 block text-[11px] font-bold tracking-[.14em] text-white/55">SNOOKER CLUB</span>
         </span>
       )}
     </span>

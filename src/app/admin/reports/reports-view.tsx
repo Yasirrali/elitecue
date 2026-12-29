@@ -110,10 +110,10 @@ export function ReportsView() {
 
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <SegmentedControl label="Period" options={presets} value={preset} onChange={choosePreset} />
-        <div className="flex flex-wrap items-center gap-2 text-sm text-[#61705f]">
-          <input type="date" aria-label="From" value={range.from} max={today} onChange={(event) => chooseDate("from", event.target.value)} className={`${textInput} !px-3 !py-2 text-[#111c16]`} />
+        <div className="flex w-full flex-wrap items-center gap-2 text-sm text-[#61705f] sm:w-auto">
+          <input type="date" aria-label="From" value={range.from} max={today} onChange={(event) => chooseDate("from", event.target.value)} className={`${textInput} min-w-[150px] flex-1 !px-3 !py-2 text-[#111c16] sm:flex-none`} />
           to
-          <input type="date" aria-label="To" value={range.to} max={today} onChange={(event) => chooseDate("to", event.target.value)} className={`${textInput} !px-3 !py-2 text-[#111c16]`} />
+          <input type="date" aria-label="To" value={range.to} max={today} onChange={(event) => chooseDate("to", event.target.value)} className={`${textInput} min-w-[150px] flex-1 !px-3 !py-2 text-[#111c16] sm:flex-none`} />
         </div>
       </div>
 
@@ -174,9 +174,9 @@ export function ReportsView() {
                   <h2 className="font-bold">Tables</h2>
                   <p className="mt-1 text-sm text-[#61705f]">“Booked” is the share of opening hours that was reserved.</p>
                   <div className="mt-4 overflow-x-auto">
-                    <table className="w-full min-w-[420px] text-left text-sm">
-                      <thead className="text-xs text-[#61705f]"><tr><th className="py-2 font-medium">Table</th><th className="py-2 text-right font-medium">Bookings</th><th className="py-2 text-right font-medium">Time</th><th className="py-2 text-right font-medium">Booked</th><th className="py-2 text-right font-medium">Value</th></tr></thead>
-                      <tbody>{data.tables.map((table) => <tr key={table.id} className="border-t border-[#17201b]/6"><td className="py-3 font-semibold">{table.name}</td><td className="py-3 text-right tabular-nums">{table.bookings}</td><td className="py-3 text-right tabular-nums">{hoursText(table.minutes)}</td><td className="py-3 text-right tabular-nums">{percent(table.share)}</td><td className="py-3 text-right tabular-nums">{formatPkr(table.value)}</td></tr>)}</tbody>
+                    <table className="w-full text-left text-sm">
+                      <thead className="text-xs text-[#61705f]"><tr><th className="py-2 font-medium">Table</th><th className="py-2 text-right font-medium">Bookings</th><th className="hidden py-2 text-right font-medium sm:table-cell">Time</th><th className="py-2 pl-2 text-right font-medium">Booked</th><th className="py-2 text-right font-medium">Value</th></tr></thead>
+                      <tbody>{data.tables.map((table) => <tr key={table.id} className="border-t border-[#17201b]/6"><td className="py-3 font-semibold">{table.name}<span className="block text-xs font-normal text-[#61705f] sm:hidden">{hoursText(table.minutes)}</span></td><td className="py-3 text-right tabular-nums">{table.bookings}</td><td className="hidden py-3 text-right tabular-nums sm:table-cell">{hoursText(table.minutes)}</td><td className="py-3 text-right tabular-nums">{percent(table.share)}</td><td className="whitespace-nowrap py-3 pl-2 text-right tabular-nums">{formatPkr(table.value)}</td></tr>)}</tbody>
                     </table>
                   </div>
                 </section>

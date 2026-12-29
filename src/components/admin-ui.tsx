@@ -22,9 +22,9 @@ export function PageHeader({ title, description, children }: { title: string; de
 
 export function Stat({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <div className={`${card} p-4 sm:p-5`}>
+    <div className={`${card} h-full p-4 sm:p-5`}>
       <p className="text-sm text-[#61705f]">{label}</p>
-      <p className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{value}</p>
+      <p className="mt-2 text-[clamp(1.125rem,6.2vw,1.5rem)] font-black leading-8 tracking-tight sm:text-3xl">{value}</p>
       <p className="mt-2 text-xs leading-5 text-[#61705f]">{note}</p>
     </div>
   );
@@ -33,7 +33,7 @@ export function Stat({ label, value, note }: { label: string; value: string; not
 export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <p role="alert" className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
-      {message} <button type="button" onClick={onRetry} className="underline">Try again</button>
+      {message} <button type="button" onClick={onRetry} className="tap underline">Try again</button>
     </p>
   );
 }
@@ -41,10 +41,12 @@ export function LoadError({ message, onRetry }: { message: string; onRetry: () =
 export function SegmentedControl<Id extends string>({ label, options, value, onChange }: {
   label: string; options: readonly { id: Id; label: string }[]; value: Id | null; onChange: (id: Id) => void;
 }) {
+  // Four long labels don't fit on one phone line, so they sit two by two.
+  const twoByTwo = options.length === 4 && options.some((option) => option.label.length > 10);
   return (
-    <div role="group" aria-label={label} className="flex w-fit flex-wrap gap-1 rounded-xl bg-[#e3ebe4] p-1">
+    <div role="group" aria-label={label} className="flex w-full flex-wrap gap-1 rounded-xl bg-[#e3ebe4] p-1 sm:w-fit">
       {options.map((option) => (
-        <button key={option.id} type="button" aria-pressed={value === option.id} onClick={() => onChange(option.id)} className={`rounded-lg px-3 py-2 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-[#188447] ${value === option.id ? "bg-white shadow-sm" : "text-[#4c5c50] hover:text-[#111c16]"}`}>{option.label}</button>
+        <button key={option.id} type="button" aria-pressed={value === option.id} onClick={() => onChange(option.id)} className={`min-h-11 flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-[#188447] sm:min-h-9 sm:flex-none ${twoByTwo ? "basis-[45%] sm:basis-auto" : ""} ${value === option.id ? "bg-white shadow-sm" : "text-[#4c5c50] hover:text-[#111c16]"}`}>{option.label}</button>
       ))}
     </div>
   );

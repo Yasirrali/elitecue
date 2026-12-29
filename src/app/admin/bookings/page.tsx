@@ -107,7 +107,7 @@ export default function BookingsPage() {
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <SegmentedControl label="Show" options={views} value={view} onChange={(id) => { setView(id); setLimit(PAGE_SIZE); }} />
-        <label className="relative min-w-[220px] flex-1">
+        <label className="relative min-w-full flex-1 sm:min-w-[220px]">
           <span className="sr-only">Search by name, phone or reference</span>
           <Search size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#61705f]" />
           <input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setLimit(PAGE_SIZE); }} placeholder="Search name, phone or reference" className={`${textInput} w-full pl-10`} />
@@ -124,15 +124,15 @@ export default function BookingsPage() {
               const cancelled = booking.bookingStatus === "cancelled";
               const paid = booking.paymentStatus === "paid";
               return (
-                <li key={booking._id} className="grid grid-cols-1 items-center gap-x-6 gap-y-2 px-5 py-4 text-sm md:grid-cols-[170px_minmax(0,1fr)_150px_190px]">
+                <li key={booking._id} className="grid grid-cols-1 items-center gap-x-6 gap-y-2 px-5 py-4 text-sm sm:grid-cols-2 xl:grid-cols-[170px_minmax(0,1fr)_150px_190px]">
                   <div><p className="font-semibold">{formatDate(getCalendarDate(start), { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</p><p className="text-xs leading-5 text-[#61705f]">{formatClock(start)} – {formatClock(end)}</p></div>
-                  <div className="min-w-0"><p className="truncate font-semibold">{booking.customerId?.name ?? "Customer"}</p><p className="truncate text-xs leading-5 text-[#61705f]">{[booking.tableId?.name, booking.customerId?.phone, booking.bookingReference].filter(Boolean).join(" · ")}</p></div>
-                  <div className="flex items-baseline gap-3 md:block"><p className={`font-semibold tabular-nums ${cancelled ? "text-[#61705f] line-through" : ""}`}>{formatPkr(booking.totalPrice)}</p><p className={`text-xs font-semibold leading-5 ${cancelled ? "text-[#61705f]" : paid ? "text-emerald-800" : "text-[#8a4b08]"}`}>{cancelled ? "Cancelled" : paid ? "Confirmed, paid" : "Confirmed, not paid"}</p></div>
-                  <div className="flex items-center gap-4 md:justify-end">
+                  <div className="min-w-0"><p className="break-words font-semibold">{booking.customerId?.name ?? "Customer"}</p><p className="break-words text-xs leading-5 text-[#61705f]">{[booking.tableId?.name, booking.customerId?.phone, booking.bookingReference].filter(Boolean).join(" · ")}</p></div>
+                  <div className="flex items-baseline gap-3 xl:block"><p className={`font-semibold tabular-nums ${cancelled ? "text-[#61705f] line-through" : ""}`}>{formatPkr(booking.totalPrice)}</p><p className={`text-xs font-semibold leading-5 ${cancelled ? "text-[#61705f]" : paid ? "text-emerald-800" : "text-[#8a4b08]"}`}>{cancelled ? "Cancelled" : paid ? "Confirmed, paid" : "Confirmed, not paid"}</p></div>
+                  <div className="flex items-center gap-4 xl:justify-end">
                     {!cancelled && !paid && (
                       <>
                         <button type="button" disabled={busyId !== ""} onClick={() => markPaid(booking)} className={`${primaryButton} !px-4 !py-2.5`}>{busyId === booking._id ? "Saving…" : "Mark paid"}</button>
-                        {booking.bookingStatus !== "completed" && <button type="button" disabled={busyId !== ""} onClick={() => cancel(booking)} className={`rounded font-semibold text-red-700 underline-offset-2 hover:underline disabled:opacity-50 ${focusRing}`}>Cancel</button>}
+                        {booking.bookingStatus !== "completed" && <button type="button" disabled={busyId !== ""} onClick={() => cancel(booking)} className={`tap rounded px-2 font-semibold text-red-700 underline-offset-2 hover:underline disabled:opacity-50 ${focusRing}`}>Cancel</button>}
                       </>
                     )}
                   </div>
