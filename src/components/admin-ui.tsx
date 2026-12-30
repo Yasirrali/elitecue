@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 
 export const card = "rounded-2xl border border-[#17201b]/8 bg-white";
 export const focusRing = "focus-visible:ring-2 focus-visible:ring-[#188447] focus-visible:ring-offset-2";
@@ -61,6 +61,43 @@ export async function fetchAdminJson<Data>(url: string, signal: AbortSignal): Pr
   }
   if (!response.ok) throw new Error(`${url} failed (${response.status})`);
   return response.json();
+}
+
+const CHECK_MS = 5_000;
+const FULL_REFRESH_MS = 60_000;
+
+/**
+ * Calls `reload` within seconds of a booking, game, payment or table changing, such as when a
+ * customer books on the website. Also reloads every minute, because times move on by themselves.
+ */
+export function useLiveReload(reload: () => void) {
+  const onChange = useEffectEvent(reload);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let checking = false;
+    /** Empty after a failed check, so the page catches up once the connection is back. */
+    let version: string | null = null;
+    const check = async () => {
+      if (checking || document.visibilityState !== "visible") return;
+      checking = true;
+      try {
+        const next = (await fetchAdminJson<{ version: string }>("/api/admin/changes", controller.signal)).version;
+        if (controller.signal.aborted) return;
+        if (version !== null && version !== next) onChange();
+        version = next;
+      } catch {
+        version = "";
+      } finally {
+        checking = false;
+      }
+    };
+    void check();
+    const checks = setInterval(check, CHECK_MS);
+    const refreshes = setInterval(() => { if (document.visibilityState === "visible") onChange(); }, FULL_REFRESH_MS);
+    document.addEventListener("visibilitychange", check);
+    return () => { controller.abort(); clearInterval(checks); clearInterval(refreshes); document.removeEventListener("visibilitychange", check); };
+  }, []);
 }
 
 /** Loads JSON from an admin API. Keeps the last good data while reloading. */

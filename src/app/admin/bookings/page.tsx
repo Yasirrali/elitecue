@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Plus, Search } from "lucide-react";
-import { LoadError, PageHeader, SegmentedControl, card, focusRing, primaryButton, secondaryButton, textInput, useAdminData } from "@/components/admin-ui";
+import { LoadError, PageHeader, SegmentedControl, card, focusRing, primaryButton, secondaryButton, textInput, useAdminData, useLiveReload } from "@/components/admin-ui";
 import { useConfirm, type ConfirmOptions } from "@/components/confirm-dialog";
 import { sendPayment } from "@/lib/payments";
 import { formatPkr } from "@/lib/pricing";
@@ -27,6 +27,7 @@ type View = (typeof views)[number]["id"];
 
 export default function BookingsPage() {
   const { data, failed, reload } = useAdminData<BookingsData>("/api/bookings");
+  useLiveReload(reload);
   const [view, setView] = useState<View>("today");
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(PAGE_SIZE);

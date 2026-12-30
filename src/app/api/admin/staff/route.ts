@@ -18,7 +18,7 @@ export async function GET() {
     const [usersResult, invitationsResult] = await Promise.all([
       supabase
         .from("users")
-        .select("id,email,name,role,is_active,created_at")
+        .select("id,email,name,phone,role,is_active,created_at")
         .in("role", ["owner", "staff"])
         .order("created_at", { ascending: false }),
       supabase

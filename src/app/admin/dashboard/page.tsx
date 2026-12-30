@@ -3,13 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Phone, Plus, RefreshCw } from "lucide-react";
-import { Stat, card, fetchAdminJson, focusRing, primaryButton, secondaryButton } from "@/components/admin-ui";
+import { Stat, card, fetchAdminJson, useLiveReload, focusRing, primaryButton, secondaryButton } from "@/components/admin-ui";
 import type { DashboardBooking, DashboardData, DashboardTable } from "@/lib/dashboard";
 import { formatPkr } from "@/lib/pricing";
 import { addDays, formatClock, formatDate, formatTime, slotTimestamp } from "@/lib/schedule";
 import { WeekChart } from "./week-chart";
-
-const REFRESH_MS = 60_000;
 
 const states = {
   in_use: { label: "In use", dot: "bg-[#17442c]" },
@@ -148,19 +146,18 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const load = () => fetchAdminJson<DashboardData>("/api/dashboard", controller.signal)
+    fetchAdminJson<DashboardData>("/api/dashboard", controller.signal)
       .then((result) => { setData(result); setError(false); })
       .catch((caught: unknown) => {
         if (controller.signal.aborted) return;
         console.error("Unable to load dashboard", caught);
         setError(true);
       });
-    void load();
-    const interval = setInterval(load, REFRESH_MS);
-    return () => { controller.abort(); clearInterval(interval); };
+    return () => controller.abort();
   }, [reload]);
 
   const refresh = () => setReload((value) => value + 1);
+  useLiveReload(refresh);
   const openTables = data?.tables.filter((table) => table.state !== "maintenance") ?? [];
   const inUse = openTables.filter((table) => table.state !== "free").length;
   const toCome = data?.todayBookings.filter((booking) => booking.start > data.now).length ?? 0;
@@ -171,7 +168,7 @@ export default function DashboardPage() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">{data ? formatDate(data.today, { weekday: "long", day: "numeric", month: "long" }) : "Dashboard"}</h1>
-          <p className="mt-1 text-sm text-[#61705f]">{data ? `Updated ${formatClock(data.now)}. Refreshes every minute.` : "Loading today’s figures…"}</p>
+          <p className="mt-1 text-sm text-[#61705f]">{data ? `Updated ${formatClock(data.now)}. New bookings appear by themselves.` : "Loading today’s figures…"}</p>
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={refresh} className={`flex items-center gap-2 ${secondaryButton}`}><RefreshCw size={15} /> Refresh</button>
