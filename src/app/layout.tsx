@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Besley, Geist } from "next/font/google";
 import { club } from "@/lib/club";
 import { ClubSettingsProvider } from "@/components/club-settings-provider";
 import { toClock } from "@/lib/club-settings";
 import { getClubSettings } from "@/lib/club-settings-server";
 import { formatPkr } from "@/lib/pricing";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,17 +13,20 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+/** Headings and the logo: the lettering of old billiard hall signs. */
+const besley = Besley({
+  variable: "--font-besley",
   subsets: ["latin"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { ratePerMinute } = await getClubSettings();
   return {
-    title: "Elite Break | Premium Snooker Club",
+    metadataBase: getSiteUrl(),
+    title: "Elite Break | Snooker Club in Karachi",
     description: `Snooker club at ${club.address}. Book a table online for ${formatPkr(ratePerMinute)} per minute and pay at the club.`,
     icons: { icon: "/elite-break.svg" },
+    openGraph: { siteName: club.name, type: "website" },
   };
 }
 
@@ -51,7 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${besley.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <script

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Phone, Plus, RefreshCw } from "lucide-react";
-import { Stat, card, focusRing, fetchAdminJson } from "@/components/admin-ui";
+import { Stat, card, fetchAdminJson, focusRing, primaryButton, secondaryButton } from "@/components/admin-ui";
 import type { DashboardBooking, DashboardData, DashboardTable } from "@/lib/dashboard";
 import { formatPkr } from "@/lib/pricing";
 import { addDays, formatClock, formatDate, formatTime, slotTimestamp } from "@/lib/schedule";
@@ -135,7 +135,7 @@ function Upcoming({ bookings, today }: { bookings: DashboardBooking[]; today: st
           ))}
         </ul>
       ) : (
-        <p className="mt-4 rounded-xl bg-[#f5f8f5] p-5 text-sm text-[#61705f]">No reservations in the next 7 days.</p>
+        <p className="mt-4 rounded-xl bg-[#f5f8f5] p-5 text-sm text-[#61705f]">No bookings in the next 7 days.</p>
       )}
     </section>
   );
@@ -170,12 +170,12 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-[1400px]">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight">{data ? formatDate(data.today, { weekday: "long", day: "numeric", month: "long" }) : "Dashboard"}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{data ? formatDate(data.today, { weekday: "long", day: "numeric", month: "long" }) : "Dashboard"}</h1>
           <p className="mt-1 text-sm text-[#61705f]">{data ? `Updated ${formatClock(data.now)}. Refreshes every minute.` : "Loading today’s figures…"}</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={refresh} className={`flex items-center gap-2 rounded-full border border-[#17201b]/12 bg-white px-4 py-3 text-sm font-semibold hover:border-[#188447] ${focusRing}`}><RefreshCw size={15} /> Refresh</button>
-          <Link href="/booking" className={`flex items-center gap-2 rounded-full bg-[#17442c] px-5 py-3 text-sm font-bold text-white hover:bg-[#21643e] ${focusRing}`}><Plus size={16} /> New booking</Link>
+          <button type="button" onClick={refresh} className={`flex items-center gap-2 ${secondaryButton}`}><RefreshCw size={15} /> Refresh</button>
+          <Link href="/booking" className={`flex items-center gap-2 ${primaryButton}`}><Plus size={16} /> New booking</Link>
         </div>
       </div>
 

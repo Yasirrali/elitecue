@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { availabilityChanged } from "@/lib/availability-server";
 import { fetchAll, fetchByIds } from "@/lib/fetch-all";
 import { bookingSchema, createDateTime } from "@/lib/booking";
 import { readClubSettings } from "@/lib/club-settings-server";
@@ -41,16 +42,14 @@ export async function GET(request: NextRequest) {
       ),
     });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unable to load bookings" },
-      { status: 500 },
-    );
+    console.error("[GET /api/bookings] Failed", error);
+    return NextResponse.json({ error: "Unable to load bookings" }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const parsed = bookingSchema.safeParse(await request.json());
+    const parsed = bookingSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid booking" }, { status: 400 });
     }
@@ -78,6 +77,8 @@ export async function POST(request: NextRequest) {
       p_customer_email: data.customerEmail.toLowerCase(),
       p_customer_phone: data.customerPhone,
     });
+    // Also when it fails: a conflict means the customer was looking at times that are out of date.
+    availabilityChanged();
 
     if (createError) {
       if (createError.code === "P0001" && createError.message === "table_unavailable") {
@@ -93,14 +94,11 @@ export async function POST(request: NextRequest) {
     }
     if (!bookingId) throw new Error("Booking was not created");
 
-    const { data: booking, error: bookingError } = await supabase
-      .from("bookings")
-      .select("*")
-      .eq("id", bookingId)
-      .single();
+    const [{ data: booking, error: bookingError }, tableResult] = await Promise.all([
+      supabase.from("bookings").select("*").eq("id", bookingId).single(),
+      supabase.from("tables").select("*").eq("id", data.tableId).single(),
+    ]);
     if (bookingError) throw bookingError;
-
-    const tableResult = await supabase.from("tables").select("*").eq("id", booking.table_id).single();
     if (tableResult.error) throw tableResult.error;
 
     return NextResponse.json(
@@ -109,9 +107,7 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unable to create booking" },
-      { status: 500 },
-    );
+    console.error("[POST /api/bookings] Failed", error);
+    return NextResponse.json({ error: "Something went wrong. Please try again, or call the club." }, { status: 500 });
   }
 }

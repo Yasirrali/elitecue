@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { availabilityChanged } from "@/lib/availability-server";
 import { getSupabaseAdmin, toApiSession } from "@/lib/supabase";
 import { describe } from "@/lib/payments-server";
 import { requireApiRole } from "@/lib/authorization";
@@ -28,6 +29,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       p_session_id: id,
       p_action: parsed.data.action,
     });
+    availabilityChanged();
 
     if (transitionError) {
       if (transitionError.code === "P0001" && transitionError.message === "session_not_found") {
@@ -60,9 +62,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       invoice: session.session_status === "ended" ? (await describe([], [session]))[0] : null,
     });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unable to update session" },
-      { status: 500 },
-    );
+    console.error("[PATCH /api/sessions/:id] Failed", error);
+    return NextResponse.json({ error: "Unable to update the session. Please try again." }, { status: 500 });
   }
 }

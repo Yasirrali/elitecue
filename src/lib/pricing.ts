@@ -13,11 +13,12 @@ export function calculateTotal(minutes: number, ratePerMinute: number) {
   return minutes * ratePerMinute;
 }
 
+/** The space is non-breaking, so an amount never splits across two lines. */
 export function formatPkr(amount: number) {
-  return `PKR ${amount.toLocaleString("en-US")}`;
+  return `PKR\u00a0${amount.toLocaleString("en-US")}`;
 }
 
-/** For example "90 min x PKR 7 = PKR 630". */
+/** For example "90 min × PKR 7 per minute". */
 export function formatCalculation(minutes: number, ratePerMinute: number) {
-  return `${minutes} min × ${formatPkr(ratePerMinute)} = ${formatPkr(calculateTotal(minutes, ratePerMinute))}`;
+  return `${minutes} min × ${formatPkr(ratePerMinute)} per minute`;
 }

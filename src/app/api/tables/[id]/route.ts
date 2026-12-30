@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
+import { availabilityChanged } from "@/lib/availability-server";
 import type { TableRow } from "@/lib/database.types";
 import { getSupabaseAdmin, toApiTable } from "@/lib/supabase";
 import { requireApiRole } from "@/lib/authorization";
@@ -55,14 +56,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       .eq("id", id)
       .select("*")
       .maybeSingle();
+    availabilityChanged();
 
     if (error) throw error;
     if (!data) return NextResponse.json({ error: "Table not found" }, { status: 404 });
     return NextResponse.json({ table: toApiTable(data) });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unable to update table" },
-      { status: 500 },
-    );
+    console.error("[PATCH /api/tables/:id] Failed", error);
+    return NextResponse.json({ error: "Unable to update the table. Please try again." }, { status: 500 });
   }
 }

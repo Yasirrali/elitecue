@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Printer } from "lucide-react";
 import { LoadError, PageHeader, SegmentedControl, Stat, card, focusRing, primaryButton, secondaryButton, useAdminData } from "@/components/admin-ui";
 import { useConfirm } from "@/components/confirm-dialog";
@@ -15,6 +15,8 @@ const sum = (items: Payable[]) => items.reduce((total, item) => total + item.amo
 const countText = (count: number) => `${count} ${count === 1 ? "payment" : "payments"}`;
 const when = (timestamp: number) => `${formatDate(getCalendarDate(timestamp), { weekday: "short", day: "numeric", month: "short" })}, ${formatClock(timestamp)}`;
 
+const REFRESH_MS = 20_000;
+
 export function PaymentsView() {
   const role = useAdminRole();
   const { printInvoice, invoiceSheet } = useInvoicePrinter();
@@ -24,6 +26,13 @@ export function PaymentsView() {
   const [busyId, setBusyId] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+
+  // Customers can stop their own game, so new bills arrive while this page is open.
+  useEffect(() => {
+    const interval = setInterval(() => { if (document.visibilityState === "visible") reload(); }, REFRESH_MS);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only bumps a counter
+  }, []);
 
   async function update(action: "pay" | "undo", item: Payable) {
     const pay = action === "pay";

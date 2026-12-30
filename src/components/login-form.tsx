@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { primaryButton, textLink } from "@/components/site-ui";
 
 function safeNextPath(value: string | null) {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/login")) {
@@ -65,33 +66,28 @@ export function LoginForm() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-[#eef4ef] px-5 py-12">
-      <section className="w-full max-w-md rounded-3xl border border-[#17201b]/10 bg-white p-7 shadow-xl sm:p-9">
-        <p className="text-xs font-black uppercase tracking-[.2em] text-[#16884b]">Elite Break · Admin</p>
-        <h1 className="mt-3 text-3xl font-black tracking-tight text-[#111c16]">Sign in</h1>
-        <p className="mt-2 text-sm leading-6 text-[#748178]">Use your owner or invited staff account to access club management.</p>
-        <form onSubmit={submit} className="mt-7 grid gap-4">
-          <label className="grid gap-2 text-xs font-bold text-[#31443a]">
-            Email address
-            <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="w-full min-w-0 rounded-xl border border-[#dfe8e0] px-4 py-3 text-sm font-medium outline-none focus:border-[#27ad5e]" />
-          </label>
-          <label className="grid gap-2 text-xs font-bold text-[#31443a]">
-            Password
-            <input required type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="w-full min-w-0 rounded-xl border border-[#dfe8e0] px-4 py-3 text-sm font-medium outline-none focus:border-[#27ad5e]" />
-          </label>
-          {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-          {message && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</p>}
-          <button type="submit" disabled={busy} className="rounded-xl bg-[#17442c] px-5 py-3 text-sm font-extrabold text-white disabled:opacity-50">
-            {busy ? "Please wait…" : "Sign in"}
-          </button>
-        </form>
-        <div className="mt-7 border-t border-[#e8eee9] pt-5">
-          <p className="text-xs leading-5 text-[#748178]">First-time owner? A one-time setup link can only be sent to the owner email configured on the server.</p>
-          <button type="button" disabled={busy} onClick={requestOwnerSetup} className="tap mt-3 text-sm font-bold text-[#16884b] underline-offset-4 hover:underline disabled:opacity-50">
-            Send owner setup link
-          </button>
-        </div>
-      </section>
-    </main>
+    <>
+      <form onSubmit={submit} className="mt-7 grid gap-4">
+        <label className="grid gap-2 text-sm font-semibold">
+          Email address
+          <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="booking-input" />
+        </label>
+        <label className="grid gap-2 text-sm font-semibold">
+          Password
+          <input required type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="booking-input" />
+        </label>
+        {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{error}</p>}
+        {message && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">{message}</p>}
+        <button type="submit" disabled={busy} className={primaryButton}>
+          {busy ? "Please wait…" : "Sign in"}
+        </button>
+      </form>
+      <div className="mt-7 border-t border-[#17201b]/10 pt-5 text-sm">
+        <p className="leading-6 text-muted">First-time owner, or forgot the owner password? Get a one-time link to choose a new one. It only goes to the club owner’s email.</p>
+        <button type="button" disabled={busy} onClick={requestOwnerSetup} className={`tap mt-3 disabled:opacity-50 ${textLink}`}>
+          Send owner setup link
+        </button>
+      </div>
+    </>
   );
 }

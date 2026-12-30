@@ -64,6 +64,12 @@ export async function getFinishedSessions(since: number): Promise<Payable[]> {
   const supabase = getSupabaseAdmin();
   const sessions = await fetchAll((from, to) => supabase.from("sessions").select("*")
     .eq("session_status", "ended").gte("end_time", new Date(since).toISOString()).order("id").range(from, to));
+  return (await describeFinished(sessions)).sort((a, b) => b.end - a.end);
+}
+
+/** Stopped sessions as bills, with whether they were paid. */
+export async function describeFinished(sessions: SessionRow[]): Promise<Payable[]> {
+  const supabase = getSupabaseAdmin();
   const [items, payments] = await Promise.all([
     describe([], sessions),
     fetchByIds(sessions.map((session) => session.id), (ids) => supabase.from("payments").select("session_id,paid_at").eq("payment_status", "paid").in("session_id", ids)),
@@ -72,7 +78,7 @@ export async function getFinishedSessions(since: number): Promise<Payable[]> {
   return items.map((item) => {
     const paid = paidAt.get(item.id);
     return { ...item, paidAt: paid ? Date.parse(paid) : null };
-  }).sort((a, b) => b.end - a.end);
+  });
 }
 
 export function getPaymentsSince(since: number): Promise<PaymentRow[]> {

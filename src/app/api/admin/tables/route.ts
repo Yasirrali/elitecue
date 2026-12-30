@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiRole } from "@/lib/authorization";
+import { availabilityChanged } from "@/lib/availability-server";
 import { readClubSettings } from "@/lib/club-settings-server";
 import { fetchAll, fetchByIds } from "@/lib/fetch-all";
 import { DAY_START_MINUTE, getClubToday, slotTimestamp } from "@/lib/schedule";
@@ -89,6 +90,7 @@ export async function POST(request: NextRequest) {
       table_number: Math.max(0, ...tables.map((table) => table.table_number)) + 1,
       hourly_rate: (await readClubSettings()).ratePerMinute * 60,
     });
+    availabilityChanged();
     if (insertError?.code === "23505") return NextResponse.json({ error: "Another table was just added. Please try again." }, { status: 409 });
     if (insertError) throw insertError;
     return NextResponse.json({ ok: true }, { status: 201 });

@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { Plus } from "lucide-react";
+import { Plus, QrCode } from "lucide-react";
 import { LoadError, PageHeader, card, focusRing, primaryButton, secondaryButton, textInput, useAdminData } from "@/components/admin-ui";
 import { useAdminRole } from "@/components/admin-shell";
 import { useClubSettings } from "@/components/club-settings-provider";
@@ -127,7 +128,12 @@ export default function TablesPage() {
   return (
     <div className="mx-auto max-w-[1100px]">
       <PageHeader title="Tables" description={`Every table is ${formatPkr(ratePerMinute)} per minute (${formatPkr(ratePerMinute * 60)} per hour).${owner ? " You can change the rate in Settings." : ""}`}>
-        {owner && data && tables.length > 0 && <button type="button" disabled={busy} onClick={() => edit("new", suggested)} className={`flex items-center gap-2 ${primaryButton}`}><Plus size={16} /> Add table</button>}
+        {data && tables.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            <Link href="/admin/tables/qr" className={`flex items-center gap-2 ${secondaryButton}`}><QrCode size={16} /> QR codes</Link>
+            {owner && <button type="button" disabled={busy} onClick={() => edit("new", suggested)} className={`flex items-center gap-2 ${primaryButton}`}><Plus size={16} /> Add table</button>}
+          </div>
+        )}
       </PageHeader>
       {failed && <LoadError message="Couldn’t load the tables." onRetry={reload} />}
       {notice && <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">{notice}</p>}
@@ -150,7 +156,7 @@ export default function TablesPage() {
                 {editing === table.id ? nameForm("Table name", "Save name") : (
                   <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
                     <div className={`flex min-w-0 flex-1 basis-[300px] items-start gap-4 ${table.hidden ? "opacity-70" : ""}`}>
-                      <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#17442c] font-bold text-[#55ef91]">{table.number}</span>
+                      <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-baize font-semibold text-white">{table.number}</span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><h2 className="font-bold">{table.name}</h2><span className={`rounded-full px-3 py-1 text-xs font-semibold ${state.color}`}>{state.label}</span></div>
                         <p className="mt-1 text-sm leading-6">{state.text}</p>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { availabilityChanged } from "@/lib/availability-server";
 import type { Database } from "@/lib/database.types";
 import { getSupabaseAdmin, toApiTable } from "@/lib/supabase";
 import { requireApiRole } from "@/lib/authorization";
@@ -23,6 +24,7 @@ export async function POST() {
     const { error: seedError } = await supabase
       .from("tables")
       .upsert(initialTables, { onConflict: "table_number", ignoreDuplicates: true });
+    availabilityChanged();
     if (seedError) throw seedError;
 
     const { data: tables, error: tablesError } = await supabase
@@ -50,9 +52,7 @@ export async function POST() {
       tables: (tables ?? []).map(toApiTable),
     });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Database seed failed" },
-      { status: 500 },
-    );
+    console.error("[POST /api/seed] Failed", error);
+    return NextResponse.json({ error: "Unable to create the tables. Please try again." }, { status: 500 });
   }
 }

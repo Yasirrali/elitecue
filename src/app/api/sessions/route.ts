@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { availabilityChanged } from "@/lib/availability-server";
 import { fetchByIds } from "@/lib/fetch-all";
 import { getFinishedSessions } from "@/lib/payments-server";
 import { DAY_START_MINUTE, addDays, getClubToday, slotTimestamp } from "@/lib/schedule";
@@ -96,6 +97,7 @@ export async function POST(request: NextRequest) {
       p_customer_email: email,
       p_customer_phone: data.customerPhone || "N/A",
     });
+    availabilityChanged();
 
     if (createError) {
       if (createError.code === "P0001" && createError.message === "table_unavailable") {
@@ -124,9 +126,7 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unable to start session" },
-      { status: 500 },
-    );
+    console.error("[POST /api/sessions] Failed", error);
+    return NextResponse.json({ error: "Unable to start the session. Please try again." }, { status: 500 });
   }
 }

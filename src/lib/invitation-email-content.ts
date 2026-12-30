@@ -53,29 +53,28 @@ export function buildInvitationEmail(type: InvitationType, url: string) {
 <meta name="supported-color-schemes" content="light">
 <title>${escapeHtml(subject)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#eef4ef;">
-<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#eef4ef;">${escapeHtml(preview)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef4ef" style="background-color:#eef4ef;">
+<body style="margin:0;padding:0;background-color:#f4f6f4;">
+<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#f4f6f4;">${escapeHtml(preview)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f6f4" style="background-color:#f4f6f4;">
   <tr>
     <td align="center" style="padding:32px 12px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
         <tr>
-          <td bgcolor="#08120e" style="background-color:#08120e;border-radius:18px 18px 0 0;padding:28px 32px;${font}">
-            <span style="font-size:22px;line-height:28px;font-weight:bold;letter-spacing:2px;color:#ffffff;">ELITE <span style="color:#55ef91;">BREAK</span></span><br>
-            <span style="font-size:12px;line-height:18px;color:#b9c7be;">Snooker club, Karachi</span>
+          <td bgcolor="#17442c" style="background-color:#17442c;border-radius:12px 12px 0 0;padding:26px 32px;${font}">
+            <span style="font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:30px;font-weight:bold;color:#ffffff;">Elite Break</span><br>
+            <span style="font-size:13px;line-height:20px;color:#d0dfd6;">Snooker club, Karachi</span>
           </td>
         </tr>
-        <tr><td height="4" bgcolor="#55ef91" style="height:4px;font-size:0;line-height:0;background-color:#55ef91;">&nbsp;</td></tr>
         <tr>
-          <td bgcolor="#ffffff" style="background-color:#ffffff;border-radius:0 0 18px 18px;padding:36px 32px 32px;">
+          <td bgcolor="#ffffff" style="background-color:#ffffff;border-radius:0 0 12px 12px;padding:36px 32px 32px;">
             <h1 style="margin:0 0 14px;${font}font-size:26px;line-height:33px;font-weight:bold;color:#111c16;">${escapeHtml(heading)}</h1>
             <p style="margin:0 0 26px;${font}font-size:16px;line-height:25px;color:#4c5c50;">${escapeHtml(intro)}</p>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${stepRows}
             </table>
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 16px;">
               <tr>
-                <td align="center" bgcolor="#17442c" style="background-color:#17442c;border-radius:28px;">
-                  <a href="${link}" target="_blank" style="display:inline-block;padding:16px 34px;${font}font-size:16px;line-height:20px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:28px;">${escapeHtml(button)}</a>
+                <td align="center" bgcolor="#17442c" style="background-color:#17442c;border-radius:8px;">
+                  <a href="${link}" target="_blank" style="display:inline-block;padding:16px 34px;${font}font-size:16px;line-height:20px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">${escapeHtml(button)}</a>
                 </td>
               </tr>
             </table>

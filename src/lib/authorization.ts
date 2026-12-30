@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
+import { cache } from "react";
 import type { UserRole } from "@/lib/database.types";
 import { authOptions } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
@@ -20,7 +21,8 @@ type ApiAuthorization =
   | { ok: true; user: AdminUser }
   | { ok: false; response: NextResponse };
 
-async function findActiveAdminUser(userId: string): Promise<AdminUser | null> {
+/** Always read from the database, so removing access works at once. Asked once per page, not once per check. */
+const findActiveAdminUser = cache(async (userId: string): Promise<AdminUser | null> => {
   const { data, error } = await getSupabaseAdmin()
     .from("users")
     .select("id,email,name,role,is_active")
@@ -32,7 +34,7 @@ async function findActiveAdminUser(userId: string): Promise<AdminUser | null> {
   const role = data.role === "owner" ? "owner" : data.role === "staff" ? "staff" : null;
   if (!role) return null;
   return { ...data, role };
-}
+});
 
 export async function requireApiRole(roles: readonly AdminRole[]): Promise<ApiAuthorization> {
   const session = await getServerSession(authOptions);

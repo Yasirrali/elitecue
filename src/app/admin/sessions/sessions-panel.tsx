@@ -133,12 +133,12 @@ export default function SessionsPanel() {
           <p className="mt-1 truncate text-sm font-semibold">{session.customerName}</p>
           <p className="text-xs leading-5 text-[#61705f]">Started {formatClock(session.start)}{paused && `, paused ${formatClock(session.pausedAt ?? 0)}`}</p>
           <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-            <p className={`text-4xl font-black tabular-nums tracking-tight ${paused ? "text-[#61705f]" : ""}`}>{formatTimer(playedSeconds(session, now))}</p>
+            <p className={`text-4xl font-semibold tabular-nums tracking-tight ${paused ? "text-[#61705f]" : ""}`}>{formatTimer(playedSeconds(session, now))}</p>
             <p className="text-right"><span className="block text-xs text-[#61705f]">Bill so far</span><b className="text-xl tabular-nums">{formatPkr(runningBill(session, now))}</b></p>
           </div>
           <BookingNote booking={booking} now={now} live />
           {stoppingId === session.id ? (
-            <div className="mt-4 rounded-xl bg-[#eef4ef] p-4">
+            <div className="mt-4 rounded-xl bg-background p-4">
               <p className="text-sm font-semibold">Stop {tableName} and print the invoice?</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" autoFocus disabled={busy} onClick={() => stop(session)} className={`flex items-center gap-2 ${primaryButton} ${small}`}><Printer size={15} /> {busy ? "Stopping…" : "Stop and print"}</button>

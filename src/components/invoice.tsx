@@ -21,8 +21,8 @@ function Invoice({ item }: { item: Payable }) {
   return (
     <div className="mx-auto w-full max-w-[72mm] text-[12px] leading-5 text-black">
       <div className="text-center">
-        <p className="text-lg font-black uppercase tracking-wide">{club.name}</p>
-        <p>Snooker Club</p>
+        <p className="font-display text-xl font-semibold">{club.name}</p>
+        <p>Snooker club</p>
         <p>{club.address}</p>
         <p>{club.phone}</p>
       </div>
@@ -41,7 +41,7 @@ function Invoice({ item }: { item: Payable }) {
         <Row label={session ? "Time played" : "Time booked"} value={formatPlayed(item.seconds)} />
         <Row label="Rate" value={`${formatPkr(item.ratePerMinute)} per minute`} />
       </dl>
-      <div className="mt-2 flex justify-between border-y border-black py-1.5 text-base font-black"><span>Total</span><span>{formatPkr(item.amount)}</span></div>
+      <div className="mt-2 flex justify-between border-y border-black py-1.5 text-base font-bold"><span>Total</span><span>{formatPkr(item.amount)}</span></div>
       {session && <p className="mt-1 text-[10px] leading-4">Charged by the second, rounded up to a full rupee.</p>}
       <p className="mt-2 text-center font-semibold">{item.paidAt === null ? "Not paid yet. Please pay cash at the counter." : `Paid in cash, ${day(item.paidAt)}, ${formatClock(item.paidAt)}`}</p>
       <p className="mt-3 text-center">Thank you for playing at {club.name}</p>

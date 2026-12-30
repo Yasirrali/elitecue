@@ -172,7 +172,7 @@ export function ReportsView() {
 
                 <section className={`${card} p-5`}>
                   <h2 className="font-bold">Tables</h2>
-                  <p className="mt-1 text-sm text-[#61705f]">“Booked” is the share of opening hours that was reserved.</p>
+                  <p className="mt-1 text-sm text-[#61705f]">“Booked” is the share of opening hours covered by bookings.</p>
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left text-sm">
                       <thead className="text-xs text-[#61705f]"><tr><th className="py-2 font-medium">Table</th><th className="py-2 text-right font-medium">Bookings</th><th className="hidden py-2 text-right font-medium sm:table-cell">Time</th><th className="py-2 pl-2 text-right font-medium">Booked</th><th className="py-2 text-right font-medium">Value</th></tr></thead>

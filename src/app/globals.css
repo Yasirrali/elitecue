@@ -1,21 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --background: #eef4ef;
+  --background: #f4f6f4;
   --foreground: #111c16;
-  --felt: #55ef91;
-  --felt-dark: #17442c;
-  --ink: #08120e;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-felt: var(--felt);
-  --color-felt-dark: var(--felt-dark);
-  --color-ink: var(--ink);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-besley);
+}
+
+@theme {
+  /* Baize is the club's green; muted is for quieter text. */
+  --color-baize: #17442c;
+  --color-baize-light: #21643e;
+  --color-baize-dark: #0f3020;
+  --color-muted: #55645a;
+  /* Squarer corners than Tailwind's own, on every page. */
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.75rem;
 }
 
 body {
@@ -25,80 +31,26 @@ body {
 }
 
 * { box-sizing: border-box; }
-button, a, input, select, textarea { outline: none; }
+/* Fields show focus on their border instead. */
+input, select, textarea { outline: none; }
 button, a { transition: 180ms ease; }
-.hero-grid {
-  isolation: isolate;
-  background-color: #08120e;
-  background:
-    radial-gradient(ellipse at 74% 48%, rgba(48, 204, 112, .28), transparent 38%),
-    radial-gradient(ellipse at 15% 95%, rgba(24, 125, 72, .18), transparent 35%),
-    linear-gradient(118deg, #08120e 0%, #123a25 56%, #06100b 100%);
-}
-.hero-grid::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background-image: linear-gradient(rgba(220,255,232,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(220,255,232,.025) 1px, transparent 1px);
-  background-size: 64px 64px;
-  content: "";
-  mask-image: linear-gradient(90deg, transparent, black 68%);
-}
-.glass-panel { background: rgba(255, 255, 255, .96); backdrop-filter: blur(16px); }
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.snooker-table {
-  position: relative;
-  aspect-ratio: 1.68 / 1;
-  border: clamp(12px, 2vw, 22px) solid #26352b;
-  border-radius: 22px;
-  background: #125631;
-  box-shadow: inset 0 0 0 3px #55ef91, 0 28px 55px rgba(0,0,0,.5), 0 40px 0 -12px #101c15;
-  transform: perspective(900px) rotateX(7deg);
-}
-.snooker-table::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 50%, rgba(73,154,99,.24), transparent 65%),
-    repeating-linear-gradient(112deg, transparent 0 5px, rgba(255,255,255,.012) 6px 7px);
-}
-.table-baulk-line {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 25%;
-  border-left: 1px solid rgba(190,255,213,.72);
-}
-.table-d {
-  position: absolute;
-  top: 50%;
-  left: 25%;
-  width: 15%;
-  aspect-ratio: 1;
-  border: 1px solid rgba(190,255,213,.72);
-  border-left: 0;
-  border-radius: 0 100% 100% 0;
-  transform: translateY(-50%);
-}
-.table-spot { position:absolute; width:8px; height:8px; border-radius:50%; background:#c7f5d6; box-shadow:0 0 8px #55ef91; }
-.table-pocket { position:absolute; z-index:2; width:clamp(16px,2.4vw,25px); aspect-ratio:1; border-radius:50%; background:#070a08; box-shadow:inset 0 2px 4px #000,0 0 0 3px #287449; }
-.snooker-ball { position:absolute; z-index:3; width:clamp(13px,2.1vw,22px); aspect-ratio:1; border-radius:50%; box-shadow:inset -4px -5px 7px #0006,inset 3px 3px 5px #fff9,0 5px 8px #0008; }
-.felt-noise { background-image:radial-gradient(rgba(255,255,255,.035) .6px,transparent .8px); background-size:5px 5px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid #188447; outline-offset: 2px; }
+.on-dark :focus-visible { outline-color: #fff; }
 .booking-input {
   width: 100%;
-  min-height: 50px;
-  border: 1px solid #dfe8e0;
-  border-radius: 12px;
-  background: #f8fbf8;
-  padding: 12px 14px;
-  color: #17271d;
-  font-size: 14px;
-  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  min-height: 48px;
+  border: 1px solid #c5cfc8;
+  border-radius: 8px;
+  background: #fff;
+  padding: 11px 14px;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 400;
+  transition: border-color .18s ease, box-shadow .18s ease;
 }
-.booking-input::placeholder { color: #a0aaa2; }
-.booking-input:hover { border-color: #b6d7bf; }
-.booking-input:focus { border-color: #28aa5e; background: #fff; box-shadow: 0 0 0 3px rgba(85,239,145,.18); outline: none; }
+.booking-input::placeholder { color: #8b978f; }
+.booking-input:hover { border-color: #93a298; }
+.booking-input:focus { border-color: #188447; box-shadow: 0 0 0 3px rgba(24,132,71,.16); }
 /* Below 16px, iPhones zoom the whole page in when a field is tapped. */
 @media (max-width: 639px), (pointer: coarse) {
   input, select, textarea, .booking-input { font-size: 16px; }
@@ -114,13 +66,8 @@ button, a { transition: 180ms ease; }
 @media (prefers-reduced-motion: no-preference) {
   .confirm-dialog[open], .confirm-dialog[open]::backdrop { animation: dialog-in .16s ease-out; }
   @keyframes dialog-in { from { opacity: 0; } }
-  .snooker-table { animation: table-arrive .8s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes table-arrive {
-    from { opacity: 0; transform: perspective(900px) rotateX(7deg) translateY(18px); }
-    to { opacity: 1; transform: perspective(900px) rotateX(7deg) translateY(0); }
-  }
 }
-/* One invoice at a time sits directly under <body>; when printing, only it is shown. */
+/* An invoice or the table QR cards sit directly under <body>; when printing, only they are shown. */
 .invoice-print { display: none; }
 @media print {
   @page invoice { margin: 4mm; }

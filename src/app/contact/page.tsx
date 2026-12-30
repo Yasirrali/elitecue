@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Clock3, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
-import { WebsiteHeader } from "@/components/website-header";
+import { SitePage } from "@/components/site-page";
+import { PageHeading, container, panel, textLink } from "@/components/site-ui";
 import { club } from "@/lib/club";
 import { getClubSettings } from "@/lib/club-settings-server";
 import { formatHours } from "@/lib/schedule";
@@ -8,45 +8,44 @@ import { formatHours } from "@/lib/schedule";
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getClubSettings();
   return {
-    title: "Visit | Elite Break",
+    title: "Contact | Elite Break",
     description: `Visit Elite Break at ${club.address}. Call or WhatsApp ${club.phone}. Open daily ${formatHours(settings)}.`,
   };
 }
 
-const details = [
-  { title: "Address", detail: club.address, Icon: MapPin },
-  { title: "Phone", detail: club.phone, href: club.phoneHref, Icon: Phone },
-  { title: "WhatsApp", detail: club.phone, href: club.whatsappHref, Icon: MessageCircle },
-  { title: "Email", detail: club.email, href: club.emailHref, Icon: Mail },
-];
+const external = { target: "_blank", rel: "noopener noreferrer" };
 
 export default async function ContactPage() {
   const settings = await getClubSettings();
-  const cards = [...details, { title: "Hours", detail: `Daily ${formatHours(settings)}`, href: undefined, Icon: Clock3 }];
+  const details = [
+    { title: "Phone", detail: club.phone, action: { label: "Call", href: club.phoneHref } },
+    { title: "WhatsApp", detail: club.phone, action: { label: "Send a message", href: club.whatsappHref, ...external } },
+    { title: "Email", detail: club.email, action: { label: "Send an email", href: club.emailHref } },
+    { title: "Address", detail: club.address, action: { label: "Get directions", href: club.directionsHref, ...external } },
+    { title: "Opening hours", detail: `Every day, ${formatHours(settings)}` },
+  ];
   return (
-    <main className="min-h-screen bg-[#eef4ef]">
-      <WebsiteHeader />
-      <div className="mx-auto max-w-[1100px] px-5 pb-20 pt-32 lg:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#16884b]">Get in touch</p><h1 className="mt-4 font-sans text-4xl font-black tracking-[-.05em] sm:text-5xl">Visit Elite Break.</h1>
-        <div className="mt-12 grid gap-5 md:grid-cols-2">
-          {cards.map(({ title, detail, href, Icon }) => (
-            <div key={title} className="rounded-2xl border border-[#17201b]/8 bg-[#fbfefb] p-6">
-              <Icon size={20} className="text-[#16884b]" />
-              <p className="mt-5 text-xs font-bold uppercase tracking-[0.14em] text-[#737d77]">{title}</p>
-              <p className="mt-2 break-words font-semibold">
-                {href ? <a href={href} className="underline-offset-4 hover:underline">{detail}</a> : detail}
-              </p>
-            </div>
-          ))}
+    <SitePage>
+      <div className={`${container} pb-20 pt-10 sm:pt-14`}>
+        <PageHeading title="Contact the club">Call or message us to ask a question, or to change or cancel a booking.</PageHeading>
+        <div className="mt-9 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_350px]">
+          <dl className={`${panel} divide-y divide-[#17201b]/10 px-6 sm:px-8`}>
+            {details.map(({ title, detail, action }) => (
+              <div key={title} className="grid gap-x-6 gap-y-1 py-5 sm:grid-cols-[140px_minmax(0,1fr)_auto] sm:items-baseline">
+                <dt className="text-sm text-muted">{title}</dt>
+                <dd className="break-words font-semibold">{detail}</dd>
+                {action && <dd className="text-sm"><a href={action.href} target={"target" in action ? action.target : undefined} rel={"rel" in action ? action.rel : undefined} className={`tap ${textLink}`}>{action.label}</a></dd>}
+              </div>
+            ))}
+          </dl>
           {/* TODO: embed a map here once the Google Maps pin is set in src/lib/club.ts. */}
-          <div className="flex flex-col items-start justify-between gap-5 rounded-2xl bg-[#10251a] p-6 text-white">
-            <p className="text-sm leading-6 text-white/75">Need help finding us? Call or WhatsApp and we’ll guide you in.</p>
-            <a href={club.directionsHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#55ef91] px-5 py-3 text-sm font-bold text-[#08120e] hover:bg-[#8dffb6]">
-              <Navigation size={16} /> Get directions
-            </a>
+          <div className="on-dark rounded-2xl bg-baize p-6 text-white sm:p-8">
+            <h2 className="font-display text-xl font-semibold tracking-tight">Can’t find us?</h2>
+            <p className="mt-2 text-balance leading-7 text-white/80">Call or WhatsApp and we’ll guide you in.</p>
+            <a href={club.phoneHref} className="mt-6 inline-flex rounded-xl bg-white px-5 py-3 text-sm font-semibold text-baize hover:bg-[#e3efe7]">Call {club.phone}</a>
           </div>
         </div>
       </div>
-    </main>
+    </SitePage>
   );
 }

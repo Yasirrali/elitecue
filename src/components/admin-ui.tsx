@@ -4,15 +4,15 @@ import { useEffect, useState, type ReactNode } from "react";
 
 export const card = "rounded-2xl border border-[#17201b]/8 bg-white";
 export const focusRing = "focus-visible:ring-2 focus-visible:ring-[#188447] focus-visible:ring-offset-2";
-export const primaryButton = `rounded-full bg-[#17442c] px-5 py-3 text-sm font-bold text-white hover:bg-[#21643e] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;
-export const secondaryButton = `rounded-full border border-[#17201b]/12 bg-white px-4 py-3 text-sm font-semibold hover:border-[#188447] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;
+export const primaryButton = `rounded-xl bg-baize px-5 py-3 text-sm font-semibold text-white hover:bg-baize-light disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;
+export const secondaryButton = `rounded-xl border border-[#17201b]/20 bg-white px-4 py-3 text-sm font-semibold hover:border-baize disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;
 export const textInput = "rounded-xl border border-[#17201b]/12 bg-white px-4 py-3 text-sm focus:border-[#188447] focus:ring-2 focus:ring-[#188447]/20";
 
 export function PageHeader({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-3xl font-black tracking-tight">{title}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
         <p className="mt-1 max-w-2xl text-sm leading-6 text-[#61705f]">{description}</p>
       </div>
       {children}
@@ -24,7 +24,7 @@ export function Stat({ label, value, note }: { label: string; value: string; not
   return (
     <div className={`${card} h-full p-4 sm:p-5`}>
       <p className="text-sm text-[#61705f]">{label}</p>
-      <p className="mt-2 text-[clamp(1.125rem,6.2vw,1.5rem)] font-black leading-8 tracking-tight sm:text-3xl">{value}</p>
+      <p className="mt-2 text-[clamp(1.125rem,6.2vw,1.5rem)] font-semibold leading-8 tracking-tight sm:text-3xl">{value}</p>
       <p className="mt-2 text-xs leading-5 text-[#61705f]">{note}</p>
     </div>
   );

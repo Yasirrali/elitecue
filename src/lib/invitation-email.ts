@@ -2,6 +2,7 @@ import "server-only";
 import nodemailer from "nodemailer";
 import { club } from "@/lib/club";
 import { buildInvitationEmail, type InvitationType } from "@/lib/invitation-email-content";
+import { getSiteUrl } from "@/lib/site-url";
 
 type InvitationEmailConfig = {
   host: string;
@@ -18,7 +19,7 @@ export function getInvitationEmailConfig(): InvitationEmailConfig | null {
   const username = process.env.EMAIL_SERVER_USER;
   const password = process.env.EMAIL_SERVER_PASSWORD;
   const from = process.env.EMAIL_FROM;
-  const baseUrl = process.env.NEXTAUTH_URL;
+  const baseUrl = getSiteUrl();
 
   if (!host || !Number.isInteger(port) || port < 1 || port > 65535 || !username || !password || !from || !baseUrl) return null;
   return { host, port, username, password, from, baseUrl };
